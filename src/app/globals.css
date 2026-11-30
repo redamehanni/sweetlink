@@ -1,0 +1,947 @@
+@import "tailwindcss";
+
+/*
+ * Scrap Cooking — jetons de la marque Sweet Link.
+ * Les composants n'utilisent que les jetons sémantiques (--bg, --primary…).
+ * Un thème de boutique les redéfinit sur son conteneur (src/themes/resolve.ts).
+ * Les valeurs sémantiques restent en hexadécimal : src/themes/themes.test.ts
+ * vérifie leur contraste.
+ */
+:root {
+  /* Palette Scrap Cooking */
+  --sl-creme: #fff9f1;
+  --sl-ivoire: #f8efe3;
+  --sl-beige: #e9d7c4;
+  --sl-kraft: #d8b596;
+  --sl-rose-poudre: #e6a8b4;
+  --sl-rose-ancien: #c97c6c;
+  --sl-vanille: #f2d7a6;
+  --sl-sauge: #c7d8c3;
+  --sl-chocolat: #654638;
+  --sl-brun-cafe: #8b5e3c;
+
+  /* Nuances dérivées. Le rose ancien reste décoratif (3:1) ; ses textes passent en --sl-rose-encre. */
+  --sl-chocolat-profond: #4a3229;
+  --sl-encre-douce: #735342;
+  --sl-rose-encre: #a85a4c;
+  --sl-rose-survol: #dd97a5;
+  --sl-papier-blanc: #fffcf7;
+
+  /* Alias de l'ancienne palette, utilisés par les thèmes en réserve. */
+  --sl-vanilla-paper: var(--sl-creme);
+  --sl-milk-cream: var(--sl-ivoire);
+  --sl-powder-pink: var(--sl-rose-poudre);
+  --sl-strawberry-milk: #f6dde1;
+  --sl-biscuit: var(--sl-kraft);
+  --sl-caramel: #bb8964;
+  --sl-chocolate: var(--sl-chocolat);
+  --sl-cocoa: #927568;
+  --sl-sage-milk: var(--sl-sauge);
+  --sl-butter-cream: var(--sl-vanille);
+  --sl-cocoa-ink: var(--sl-encre-douce);
+  --sl-caramel-burnt: var(--sl-brun-cafe);
+  --sl-chocolate-deep: var(--sl-chocolat-profond);
+  --sl-white-paper: var(--sl-papier-blanc);
+  --sl-pink-deep: var(--sl-rose-survol);
+
+  --bg: #f8efe3;
+  --bg-muted: #e9d7c4;
+  --surface: #fff9f1;
+  --surface-raised: #fffcf7;
+  --on-bg: #654638;
+  --on-bg-muted: #735342;
+  --text: #654638;
+  --text-muted: #735342;
+  --heading: #4a3229;
+  --price: #8b5e3c;
+  --primary: #e6a8b4;
+  --primary-fg: #4a3229;
+  --secondary: #f2d7a6;
+  --secondary-fg: #4a3229;
+  --border: #d8b596;
+  --focus: #4a3229;
+  --badge: #f6dde1;
+  --badge-fg: #4a3229;
+  --sticker-bg: #fbf1e6;
+  --pattern-color: #e6a8b4;
+  --tape: #e6a8b4;
+
+  /* États : identiques dans tous les thèmes, posés sur des surfaces crème. */
+  --success: #7e9670;
+  --success-soft: #e4eadc;
+  --success-fg: #3b4d32;
+  --error: #a8473f;
+  --error-soft: #f8e0dc;
+  --error-fg: #fff9f1;
+  --error-text: #8c352e;
+  --warning: #c9a24a;
+  --warning-soft: #f8eecd;
+  --warning-fg: #5a4515;
+  --info: #bb8964;
+  --info-soft: #f4e8da;
+  --info-fg: #5a3e2e;
+  --unavailable: #b9aa9c;
+  --unavailable-soft: #eee7df;
+  --unavailable-fg: #5e5249;
+
+  --sl-radius-card: 14px;
+  --sl-radius-button: 12px;
+  --sl-radius-input: 12px;
+  /* Ombres de papier posé : contact net, diffusion courte et chaude. */
+  --shadow-card: 0 1px 1px rgb(74 50 41 / 0.07), 0 8px 18px -12px rgb(74 50 41 / 0.38);
+  --sl-shadow-pop: 0 2px 2px rgb(74 50 41 / 0.06), 0 16px 30px -18px rgb(74 50 41 / 0.5);
+  --sl-shadow-sticker: drop-shadow(0 2px 2px rgb(74 50 41 / 0.16)) drop-shadow(0 6px 8px rgb(74 50 41 / 0.1));
+  --card-ratio: 1 / 1;
+  --heading-case: none;
+  --heading-weight: 700;
+  --tracking-display: normal;
+
+  --text-display: clamp(2.4rem, 7vw, 4.25rem);
+  --text-h1: clamp(1.9rem, 5vw, 2.75rem);
+  --text-h2: clamp(1.45rem, 3vw, 1.95rem);
+  --text-h3: clamp(1.18rem, 2vw, 1.4rem);
+
+  /* Papiers et lavis : assets raccordables générés par scripts/textures.mts. */
+  --sl-fond: url("/textures/fond-aquarelle.webp");
+  --sl-tex-carnet: url("/textures/papier-carnet.webp");
+  --sl-tex-ivoire: url("/textures/papier-ivoire.webp");
+  --sl-tex-kraft: url("/textures/kraft.webp");
+  --sl-tex-ticket: url("/textures/ticket.webp");
+  --sl-lavis-rose: url("/textures/aquarelle-rose.webp");
+  --sl-lavis-vanille: url("/textures/aquarelle-vanille.webp");
+  --sl-lavis-sauge: url("/textures/aquarelle-sauge.webp");
+  --sl-lavis-cafe: url("/textures/aquarelle-cafe.webp");
+  --text-body: 1.0625rem;
+  --text-caption: 0.875rem;
+
+  /* Matériaux : textures légères, en SVG inline pour ne rien télécharger. */
+  --sl-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  --sl-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
+  --sl-usure: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='u'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 0 0 0 2.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23u)'/%3E%3C/svg%3E");
+  --sl-dechirure: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 0h120v5l-4 3-5-2-6 4-4-3-7 3-5-4-6 3-5-2-6 4-5-3-6 2-4-3-7 4-5-3-6 3-5-4-6 3-4-2-6 4-5-3-4 2z'/%3E%3C/svg%3E");
+  --sl-vague: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath d='M1 5c6-4 9-4 15 0s9 4 14 0 9-4 15 0 9 3 14 0' fill='none' stroke='%23e6a8b4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-muted: var(--bg-muted);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-on-bg: var(--on-bg);
+  --color-on-bg-muted: var(--on-bg-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-heading: var(--heading);
+  --color-price: var(--price);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-hover: color-mix(in srgb, var(--primary) 90%, var(--heading));
+  --color-secondary: var(--secondary);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-border: var(--border);
+  --color-border-soft: color-mix(in srgb, var(--border) 45%, var(--surface));
+  --color-focus: var(--focus);
+  --color-badge: var(--badge);
+  --color-badge-fg: var(--badge-fg);
+  --color-sticker: var(--sticker-bg);
+  --color-tape: var(--tape);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-fg: var(--success-fg);
+  --color-danger: var(--error);
+  --color-danger-soft: var(--error-soft);
+  --color-danger-fg: var(--error-fg);
+  --color-danger-text: var(--error-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-fg: var(--warning-fg);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-fg: var(--info-fg);
+  --color-unavailable: var(--unavailable);
+  --color-unavailable-soft: var(--unavailable-soft);
+  --color-unavailable-fg: var(--unavailable-fg);
+
+  --color-vanilla: var(--sl-vanilla-paper);
+  --color-milk: var(--sl-milk-cream);
+  --color-pink: var(--sl-powder-pink);
+  --color-strawberry: var(--sl-strawberry-milk);
+  --color-biscuit: var(--sl-biscuit);
+  --color-caramel: var(--sl-caramel);
+  --color-chocolate: var(--sl-chocolate);
+  --color-cocoa: var(--sl-cocoa);
+  --color-sage: var(--sl-sage-milk);
+  --color-butter: var(--sl-butter-cream);
+  --color-creme: var(--sl-creme);
+  --color-ivoire: var(--sl-ivoire);
+  --color-beige: var(--sl-beige);
+  --color-kraft: var(--sl-kraft);
+  --color-rose-poudre: var(--sl-rose-poudre);
+  --color-rose-ancien: var(--sl-rose-ancien);
+  --color-rose-encre: var(--sl-rose-encre);
+  --color-vanille: var(--sl-vanille);
+  --color-sauge: var(--sl-sauge);
+  --color-chocolat: var(--sl-chocolat);
+  --color-chocolat-profond: var(--sl-chocolat-profond);
+  --color-brun-cafe: var(--sl-brun-cafe);
+
+  --radius-card: var(--sl-radius-card);
+  --radius-button: var(--sl-radius-button);
+  --radius-input: var(--sl-radius-input);
+  --shadow-papier: var(--shadow-card);
+  --shadow-pop: var(--sl-shadow-pop);
+
+  --font-display: var(--theme-font-display, var(--font-playfair), Georgia, serif);
+  --font-sans: var(--theme-font-body, var(--font-nunito), "Segoe UI", sans-serif);
+  --font-script: var(--font-caveat), "Bradley Hand", cursive;
+  --font-ticket: var(--font-courier), "Courier New", monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #fce0c5;
+    color: var(--text);
+    font-family: var(--theme-font-body, var(--font-nunito), "Segoe UI", sans-serif);
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+
+  /* Fond aquarelle posé une seule fois, sans répétition. Couche fixe plutôt que
+     background-attachment: fixed, ignoré par Safari iOS et le navigateur d'Instagram.
+     100lvh évite que l'image se redimensionne quand la barre du navigateur se replie. */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100lvh;
+    background: var(--sl-fond) center / cover no-repeat;
+    pointer-events: none;
+  }
+
+  @media (min-aspect-ratio: 4/3) {
+    body::before {
+      background-size: 100% 100%;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--theme-font-display, var(--font-playfair), Georgia, serif);
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--tracking-display);
+    text-transform: var(--heading-case);
+    color: var(--heading);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* En dessous de 16 px, iOS zoome au focus (navigateur intégré d'Instagram). */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  ::selection {
+    background: var(--sl-strawberry-milk);
+    color: var(--sl-chocolate);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Matériaux ----------------------------------------------------------------- */
+
+@layer components {
+  /* Les papiers se multiplient avec la couleur de surface : la texture suit le thème. */
+  .sl-papier {
+    background-color: var(--surface);
+    background-image: var(--sl-tex-ivoire);
+    background-size: 480px;
+    background-blend-mode: multiply;
+  }
+
+  .sl-papier-grille {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px),
+      var(--sl-tex-ivoire);
+    background-size:
+      20px 20px,
+      20px 20px,
+      480px;
+    background-blend-mode: normal, normal, multiply;
+  }
+
+  /* Papier à lignes fines, marge rose. */
+  .sl-papier-ligne {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(90deg, transparent 2.1rem, color-mix(in srgb, var(--sl-rose-ancien) 45%, transparent) 2.1rem 2.2rem, transparent 2.2rem),
+      repeating-linear-gradient(transparent 0 1.6rem, color-mix(in srgb, var(--border) 38%, transparent) 1.6rem calc(1.6rem + 1px)),
+      var(--sl-tex-ivoire);
+    background-size:
+      auto,
+      auto,
+      480px;
+    background-blend-mode: normal, normal, multiply;
+  }
+
+  .sl-papier-kraft {
+    background-color: var(--sl-kraft);
+    background-image: var(--sl-tex-kraft);
+    background-size: 480px;
+    color: var(--sl-chocolat-profond);
+  }
+
+  /* Carte de papier : ivoire, bord fin, ombre de papier posé. */
+  .sl-carte {
+    position: relative;
+    border-radius: var(--sl-radius-card);
+    border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    background-color: var(--surface);
+    background-image: var(--sl-tex-ivoire);
+    background-size: 480px;
+    background-blend-mode: multiply;
+    color: var(--text);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Coins coupés à la main : rayon légèrement irrégulier. */
+  .sl-coupe-main {
+    border-radius: 15px 12px 16px 11px / 12px 16px 11px 15px;
+  }
+
+  .sl-carte-collee {
+    rotate: var(--sl-inclinaison, -0.6deg);
+  }
+
+  /* Ruban adhésif : bords dentelés, fibres claires. Jamais cliquable. */
+  .sl-tape {
+    position: absolute;
+    z-index: 2;
+    width: 5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--tape) 78%, transparent);
+    background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 7px);
+    clip-path: polygon(
+      3% 0,
+      97% 0,
+      100% 14%,
+      97% 28%,
+      100% 42%,
+      97% 57%,
+      100% 71%,
+      97% 86%,
+      100% 100%,
+      3% 100%,
+      0 86%,
+      3% 71%,
+      0 57%,
+      3% 42%,
+      0 28%,
+      3% 14%,
+      0 0
+    );
+    box-shadow: 0 1px 2px rgb(101 70 56 / 0.08);
+  }
+
+  .sl-tape[data-motif="raye"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.45) 0 5px,
+      transparent 5px 10px
+    );
+  }
+
+  .sl-tape[data-motif="pois"] {
+    background-image: radial-gradient(rgb(255 255 255 / 0.6) 1.6px, transparent 1.8px);
+    background-size: 9px 9px;
+  }
+
+  /* Vichy : deux bandes croisées sur un fond translucide donnent les trois tons du tissu. */
+  .sl-tape[data-motif="vichy"] {
+    background-color: color-mix(in srgb, var(--tape) 30%, rgb(255 252 247 / 0.55));
+    background-image:
+      linear-gradient(90deg, color-mix(in srgb, var(--tape) 62%, transparent) 50%, transparent 50%),
+      linear-gradient(color-mix(in srgb, var(--tape) 62%, transparent) 50%, transparent 50%);
+    background-size: 8px 8px;
+  }
+
+  /* Étiquette suspendue : pointe à gauche, œillet percé. */
+  .sl-etiquette {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 1.75rem;
+    padding: 0.2rem 0.75rem 0.2rem 1.15rem;
+    background-color: var(--badge);
+    color: var(--badge-fg);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+    -webkit-mask: radial-gradient(circle at 0.72rem 50%, transparent 0.17rem, #000 0.2rem);
+    mask: radial-gradient(circle at 0.72rem 50%, transparent 0.17rem, #000 0.2rem);
+  }
+
+  /* Tampon encreur. */
+  .sl-tampon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.75rem;
+    border: 2px dashed currentColor;
+    border-radius: 999px;
+    color: var(--price);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    rotate: -5deg;
+  }
+
+  /* Petite annotation manuscrite, toujours décorative. */
+  .sl-note {
+    font-family: var(--font-caveat), "Bradley Hand", cursive;
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--on-bg-muted);
+    rotate: -3deg;
+  }
+
+  /* Soulignement au pinceau sous un mot de titre. */
+  .sl-souligne {
+    background: var(--sl-vague) left bottom / 60px 0.42em repeat-x;
+    padding-bottom: 0.14em;
+  }
+
+  /* Bord inférieur déchiré. */
+  .sl-dechire {
+    -webkit-mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 11px) no-repeat,
+      var(--sl-dechirure) bottom / 120px 12px repeat-x;
+    mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 11px) no-repeat,
+      var(--sl-dechirure) bottom / 120px 12px repeat-x;
+  }
+
+  /* Filet en pointillés dessinés. */
+  .sl-pointilles {
+    height: 2px;
+    border: 0;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--border) 85%, transparent) 1.1px, transparent 1.3px);
+    background-size: 8px 2px;
+    background-repeat: repeat-x;
+  }
+
+  .sl-sticker {
+    filter: var(--sl-shadow-sticker);
+  }
+
+  /* Carte d'information « collée » dans le carnet (dashboard, onboarding). */
+  .sl-encart {
+    position: relative;
+    border-radius: calc(var(--sl-radius-card) * 0.8);
+    background-color: color-mix(in srgb, var(--badge) 60%, var(--surface));
+    background-image: var(--sl-tex-ivoire);
+    background-size: 480px;
+    background-blend-mode: multiply;
+    color: var(--text);
+  }
+
+  /* Bandeau de papier déchiré sous un titre de section. L'ombre vit sur le parent :
+     clip-path la couperait. */
+  .sl-bandeau {
+    display: inline-flex;
+    filter: drop-shadow(0 1px 1px rgb(74 50 41 / 0.1)) drop-shadow(0 4px 6px rgb(74 50 41 / 0.14));
+    rotate: -1.2deg;
+  }
+
+  .sl-bandeau > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 1.25rem 0.42rem 1rem;
+    background-color: var(--surface);
+    background-image: var(--sl-tex-ivoire);
+    background-size: 480px;
+    background-blend-mode: multiply;
+    clip-path: polygon(0 8%, 6% 0, 24% 6%, 47% 1%, 71% 6%, 93% 0, 100% 10%, 98% 34%, 100% 61%, 97% 100%, 74% 95%, 52% 100%, 27% 94%, 4% 100%, 1% 70%, 2% 38%);
+  }
+
+  .sl-bandeau[data-matiere="kraft"] > span {
+    background-color: var(--sl-kraft);
+    background-image: var(--sl-tex-kraft);
+    background-blend-mode: normal;
+    color: var(--sl-chocolat-profond);
+  }
+
+  /* Ticket de caisse : papier ancien, dents en haut et en bas, police d'imprimerie. */
+  .sl-ticket-ombre {
+    filter: drop-shadow(0 1px 1px rgb(74 50 41 / 0.12)) drop-shadow(0 10px 14px rgb(74 50 41 / 0.18));
+  }
+
+  .sl-ticket {
+    position: relative;
+    padding: 1.6rem 1.15rem 1.7rem;
+    background-color: #f3e6d0;
+    background-image: var(--sl-tex-ticket);
+    background-size: 480px;
+    color: var(--sl-chocolat-profond);
+    font-family: var(--font-courier), "Courier New", monospace;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x,
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x;
+  }
+
+  .sl-ticket-sep {
+    border: 0;
+    border-top: 1.5px dashed color-mix(in srgb, var(--sl-chocolat) 45%, transparent);
+  }
+
+  /* Tampon encré : encre rose ancien, usure irrégulière. Purement décoratif. */
+  .sl-tampon-encre {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    border: 3px double currentColor;
+    border-radius: 10px;
+    color: var(--sl-rose-ancien);
+    font-family: var(--font-playfair), Georgia, serif;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
+    rotate: -7deg;
+    -webkit-mask: var(--sl-usure);
+    mask: var(--sl-usure);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Conteneur d'un thème de boutique ------------------------------------------ */
+
+.sl-theme {
+  background-color: var(--bg);
+  color: var(--on-bg);
+  font-family: var(--theme-font-body);
+}
+
+.sl-theme[data-paper="grain"] {
+  background-image: var(--sl-grain);
+}
+
+/* Carnet : laisse voir le fond aquarelle fixe posé sur body. */
+.sl-theme[data-paper="carnet"] {
+  background: transparent;
+}
+
+.sl-theme[data-paper="grille"] {
+  background-image:
+    linear-gradient(var(--pattern-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pattern-color) 1px, transparent 1px),
+    var(--sl-grain);
+  background-size:
+    24px 24px,
+    24px 24px,
+    auto;
+}
+
+.sl-theme[data-paper="kraft"] {
+  background-image: var(--sl-fibres), var(--sl-grain);
+}
+
+.sl-theme[data-paper="vichy"] {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--pattern-color) 55%, transparent) 0 16px, transparent 16px 32px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--pattern-color) 55%, transparent) 0 16px, transparent 16px 32px),
+    var(--sl-grain);
+}
+
+.sl-theme[data-paper="points"] {
+  background-image: radial-gradient(var(--pattern-color) 1.6px, transparent 1.8px), var(--sl-grain);
+  background-size:
+    24px 24px,
+    auto;
+}
+
+/* Boutons : la forme vient de --sl-radius-button, le style de data-button-style. */
+
+.sl-theme[data-button-style="contour"] .sl-btn[data-variante="primaire"] {
+  background-color: transparent;
+  color: var(--on-bg);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.sl-theme[data-button-style="contour"] .sl-surface .sl-btn[data-variante="primaire"] {
+  color: var(--heading);
+}
+
+.sl-theme[data-button-style="contour"] .sl-btn[data-variante="primaire"]:hover {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: none;
+}
+
+.sl-theme[data-button-style="tampon"] .sl-btn[data-variante="primaire"] {
+  border: 2px solid var(--heading);
+  box-shadow: 3px 3px 0 var(--heading);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+
+.sl-theme[data-button-style="tampon"] .sl-btn[data-variante="primaire"]:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--heading);
+}
+
+/* Cartes produit ------------------------------------------------------------ */
+
+.sl-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  color: var(--text);
+  background-color: var(--surface);
+  background-image: var(--sl-grain);
+  border-radius: var(--sl-radius-card);
+  padding: 0.6rem 0.6rem 0.8rem;
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 220ms ease,
+    box-shadow 220ms ease;
+}
+
+@media (hover: hover) {
+  .sl-product-card:hover {
+    translate: 0 -3px;
+    box-shadow: var(--sl-shadow-pop);
+  }
+}
+
+.sl-theme[data-card-style="papier"] .sl-product-card {
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.sl-theme[data-card-style="contour"] .sl-product-card {
+  border: 1.5px solid var(--border);
+  box-shadow: none;
+}
+
+.sl-theme[data-card-style="ticket"] .sl-product-card {
+  border: 1.5px dashed var(--border);
+  box-shadow: none;
+  -webkit-mask:
+    radial-gradient(circle at 0 62%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 62%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 62%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 62%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+}
+
+.sl-theme[data-card-style="polaroid"] .sl-product-card {
+  border-radius: 6px;
+  padding: 0.55rem 0.55rem 1rem;
+  background-color: var(--surface-raised);
+  rotate: -0.8deg;
+}
+
+.sl-theme[data-card-style="polaroid"] .sl-product-card:nth-child(even) {
+  rotate: 0.9deg;
+}
+
+.sl-theme[data-card-style="polaroid"] .sl-product-visual {
+  border-radius: 3px;
+}
+
+.sl-theme[data-card-style="epure"] .sl-product-card {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* Carnet : papier ivoire coupé à la main ; l'illustration repose sur un papier plus ancien. */
+.sl-theme[data-card-style="carnet"] .sl-product-card {
+  background-image: var(--sl-tex-ivoire);
+  background-size: 480px;
+  background-blend-mode: multiply;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 15px 12px 16px 11px / 12px 16px 11px 15px;
+  padding: 0.5rem 0.5rem 0.7rem;
+}
+
+.sl-theme[data-card-style="carnet"] .sl-product-card:nth-child(3n + 2) {
+  border-radius: 12px 16px 11px 15px / 15px 11px 16px 12px;
+}
+
+.sl-theme[data-card-style="carnet"] .sl-product-visual {
+  border-radius: 10px;
+}
+
+.sl-theme[data-card-style="carnet"] .sl-product-visual[data-type="illustration"] {
+  background-color: var(--sticker-bg);
+  background-image:
+    radial-gradient(circle at 50% 46%, rgb(255 252 247 / 0.75) 0 38%, transparent 70%),
+    var(--sl-tex-carnet);
+  background-size:
+    auto,
+    640px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 28%, transparent);
+}
+
+.sl-theme[data-card-size="compact"] .sl-product-card {
+  padding: 0.45rem 0.45rem 0.6rem;
+  gap: 0.45rem;
+}
+
+.sl-theme[data-layout="list"] .sl-product-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+.sl-theme[data-layout="list"] .sl-product-card .sl-product-visual {
+  width: 6.5rem;
+  flex: none;
+}
+
+.sl-product-visual[data-type="illustration"] {
+  background-color: var(--sticker-bg);
+  background-image:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--surface-raised) 85%, transparent) 0 46%, transparent 72%),
+    var(--sl-grain);
+}
+
+.sl-product-visual[data-type="illustration"] img {
+  filter: var(--sl-shadow-sticker);
+  rotate: -3deg;
+  transition: rotate 260ms ease;
+}
+
+.sl-product-card:nth-child(even) .sl-product-visual[data-type="illustration"] img {
+  rotate: 3deg;
+}
+
+@media (hover: hover) {
+  .sl-product-card:hover .sl-product-visual[data-type="illustration"] img {
+    rotate: 0deg;
+  }
+}
+
+/* Navigation des catégories -------------------------------------------------- */
+
+.sl-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.95rem 0.25rem 0.4rem;
+  white-space: nowrap;
+  color: var(--on-bg);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition:
+    background-color 180ms ease,
+    translate 180ms ease;
+}
+
+.sl-nav-icone {
+  width: 2.1rem;
+  height: 2.1rem;
+  object-fit: contain;
+  filter: var(--sl-shadow-sticker);
+}
+
+.sl-theme[data-nav-style="stickers"] .sl-nav-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 5.4rem;
+  padding: 0.5rem 0.6rem 0.45rem;
+  border-radius: 18px;
+  border: 1.5px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-card);
+}
+
+.sl-theme[data-nav-style="stickers"] .sl-nav-icone {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.sl-theme[data-nav-style="stickers"] .sl-nav-item[aria-current="true"] {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 30%, var(--surface));
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.sl-theme[data-nav-style="etiquettes"] .sl-nav-item {
+  padding-left: 1.2rem;
+  background-color: var(--surface);
+  color: var(--text);
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 50%);
+}
+
+.sl-theme[data-nav-style="etiquettes"] .sl-nav-item[aria-current="true"] {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+}
+
+.sl-theme[data-nav-style="onglets"] .sl-nav-item[aria-current="true"],
+.sl-theme[data-nav-style="texte"] .sl-nav-item[aria-current="true"] {
+  background: var(--sl-vague) center bottom 0.25rem / 60px 0.4em repeat-x;
+}
+
+.sl-theme[data-nav-style="texte"] .sl-nav-item {
+  padding: 0 0.6rem;
+  color: var(--on-bg-muted);
+}
+
+.sl-theme[data-nav-style="texte"] .sl-nav-icone {
+  display: none;
+}
+
+.sl-theme[data-nav-style="texte"] .sl-nav-item[aria-current="true"] {
+  color: var(--on-bg);
+}
+
+/* Languettes : onglets de carnet illustrés. Actif = rose plein et relevé ; survol = bord marqué. */
+.sl-theme[data-nav-style="languettes"] .sl-nav-item {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 5rem;
+  min-height: 4.6rem;
+  padding: 0.45rem 0.65rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 14px 14px 10px 10px;
+  background-color: var(--surface);
+  background-image: var(--sl-tex-ivoire);
+  background-size: 480px;
+  background-blend-mode: multiply;
+  color: var(--text);
+  font-size: 0.86rem;
+  box-shadow: 0 1px 1px rgb(74 50 41 / 0.06), 0 4px 8px -6px rgb(74 50 41 / 0.35);
+}
+
+.sl-theme[data-nav-style="languettes"] .sl-nav-icone {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+@media (hover: hover) {
+  .sl-theme[data-nav-style="languettes"] .sl-nav-item:hover {
+    border-color: var(--border);
+    translate: 0 -1px;
+  }
+}
+
+.sl-theme[data-nav-style="languettes"] .sl-nav-item[aria-current="true"] {
+  border-color: color-mix(in srgb, var(--primary) 70%, var(--heading));
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  translate: 0 -3px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 60%, var(--heading)), 0 8px 14px -8px rgb(74 50 41 / 0.45);
+}
+
+/* Animations ----------------------------------------------------------------- */
+
+@keyframes sl-apparition {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.sl-apparition {
+  animation: sl-apparition 360ms ease-out both;
+  animation-delay: calc(min(var(--rang, 0), 7) * 45ms);
+}
+
+@keyframes sl-pop {
+  40% {
+    scale: 1.12;
+  }
+}
+
+.sl-pop {
+  animation: sl-pop 320ms ease-out;
+}
+
+@keyframes sl-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.sl-spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: sl-tourne 700ms linear infinite;
+}
+
+@keyframes sl-reflet {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+.sl-squelette {
+  background-color: color-mix(in srgb, var(--border) 22%, var(--surface));
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--surface-raised) 80%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: sl-reflet 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

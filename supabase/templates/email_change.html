@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <body style="margin:0;padding:24px;background:#fbf8f3;font-family:Helvetica,Arial,sans-serif;color:#4a2f26">
+    <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#fffcf7;border:1px solid #e3cba3;border-radius:16px">
+      <tr>
+        <td style="padding:32px">
+          <p style="margin:0 0 8px;font-size:14px;color:#7a4f38">Sweet Link</p>
+          <h1 style="margin:0 0 16px;font-size:24px;font-family:Georgia,serif">Confirmez votre nouvelle adresse</h1>
+          <p style="margin:0 0 24px;line-height:1.5">
+            Vous avez demandé à remplacer {{ .Email }} par {{ .NewEmail }}. Cliquez sur le bouton pour confirmer.
+          </p>
+          <p style="margin:0 0 24px">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change&amp;next=/app"
+               style="display:inline-block;padding:12px 24px;background:#e8a3ae;color:#2e1c16;text-decoration:none;border-radius:999px;font-weight:bold">
+              Confirmer le changement
+            </a>
+          </p>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:#7a4f38">
+            Si vous n’êtes pas à l’origine de cette demande, ignorez ce message et contactez le support Sweet Link.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+import { ACCENTS_PASTEL, ACCENTS_PROFONDS, accentsParId } from "../accents";
+import type { ThemePreset } from "../types";
+
+export const vanillaCream: ThemePreset = {
+  id: "vanilla_cream",
+  name: "Vanilla Cream",
+  description: "Vanille et crème au beurre sur papier quadrillé, notes manuscrites et épis de blé.",
+  colors: {
+    bg: "#FFF9F1",
+    bgMuted: "#F8EFE3",
+    surface: "#FFFDF9",
+    surfaceRaised: "#FFF9F1",
+    onBg: "#654638",
+    onBgMuted: "#76594C",
+    text: "#654638",
+    textMuted: "#76594C",
+    heading: "#654638",
+    price: "#8A5A38",
+    primary: "#F2E2A9",
+    primaryFg: "#654638",
+    secondary: "#F8EFE3",
+    secondaryFg: "#654638",
+    border: "#D9B99B",
+    focus: "#654638",
+    badge: "#F2E2A9",
+    badgeFg: "#654638",
+    stickerBg: "#F8EFE3",
+    pattern: "#E9D9C4",
+    tape: "#F2E2A9",
+  },
+  allowedAccents: [
+    ...accentsParId(ACCENTS_PASTEL, ["beurre", "caramel", "pistache"]),
+    ...accentsParId(ACCENTS_PROFONDS, ["noisette", "cacao"]),
+  ],
+  typography: { display: "cormorant", body: "nunito_sans", headingCase: "normal", headingWeight: 700, tracking: "normal" },
+  buttons: { shape: "rounded", style: "plein" },
+  cards: { style: "contour", radius: 16, imageRatio: "1:1", shadow: "none" },
+  background: { paper: "grille" },
+  navigation: "onglets",
+  decorations: ["epi_ble", "feuillage", "etoile"],
+  annotations: true,
+  defaultDisplayMode: "hybrid",
+};

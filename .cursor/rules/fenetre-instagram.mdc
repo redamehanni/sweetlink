@@ -1,0 +1,18 @@
+---
+description: Vitrine et commande pensées pour la petite fenêtre du navigateur intégré d’Instagram
+alwaysApply: true
+---
+
+# Fenêtre Instagram
+
+Le client arrive surtout par le lien en bio Instagram. La vitrine, la fiche produit, le panier, le paiement et le suivi s’ouvrent dans le navigateur intégré (WebView), plus étroit et plus court qu’un Safari plein écran. Chaque écran client se vérifie dans cette fenêtre, pas seulement sur un mobile générique.
+
+- Largeur de référence 360 px, hauteur utile courte (la barre Instagram mange le haut et le bas). Le bouton principal reste visible sans être couvert.
+- Hauteur : `min-h-dvh` (ou `dvh`). Jamais `100vh` ni `h-screen` pour caler un écran : la barre du navigateur intégré coupe le bas.
+- Barre fixe ou collante (panier, validation) : `padding-bottom: env(safe-area-inset-bottom)` et une marge au-dessus du bord. Le viewport racine déclare `viewportFit: "cover"`.
+- Champs, listes déroulantes et zones de texte : taille de police d’au moins 16 px. En dessous, iOS zoome la page au focus et le formulaire devient inutilisable.
+- Cibles tactiles d’au moins 44 px. Aucune action qui n’existe qu’au survol. Les liens restent dans la même fenêtre (`window.open` et `target="_blank"` sont bloqués ou perdent le panier).
+- Le clavier ne doit pas cacher le bouton d’envoi : prévoir le défilement jusqu’au champ actif.
+- Le panier en `localStorage` peut disparaître si Instagram ferme la fenêtre. Ne jamais en faire la seule copie d’une commande déjà passée.
+
+L’espace commerçant (`/app`, onboarding) reste utilisable au téléphone, sans la même contrainte de hauteur.
