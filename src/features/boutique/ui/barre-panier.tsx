@@ -35,27 +35,20 @@ export function BarrePanier({
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <Link
         href={`/${slug}/panier`}
-        className="sl-apparition pointer-events-auto mx-auto flex min-h-14 w-full max-w-md items-center gap-3 rounded-[14px] border border-[color-mix(in_srgb,var(--primary)_65%,var(--heading))] bg-primary bg-[image:var(--sl-tex-ivoire)] bg-[length:480px] bg-blend-multiply py-2 pr-3 pl-2 text-primary-fg shadow-[0_2px_0_color-mix(in_srgb,var(--primary)_55%,var(--heading)),0_16px_28px_-14px_rgb(74_50_41/0.6)] transition-[translate] hover:bg-primary-hover active:translate-y-px"
+        className="sl-apparition pointer-events-auto mx-auto flex min-h-14 w-full max-w-md items-center gap-3 rounded-button bg-primary px-4 text-primary-fg shadow-pop transition-colors hover:bg-primary-hover"
       >
-        <span className="relative grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface-raised text-heading">
-          <ShoppingBag aria-hidden className="size-5" />
-          <span
-            aria-hidden
-            className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-heading px-1 text-[0.7rem] font-extrabold text-surface-raised tabular-nums"
-          >
-            {panier.nombre}
-          </span>
-        </span>
-        <span className="flex flex-1 flex-col leading-tight" aria-live="polite">
-          <span className="font-bold">Voir mon panier</span>
-          <span className="text-sm">
+        <ShoppingBag aria-hidden className="size-[1.1rem] shrink-0" strokeWidth={1.75} />
+        <span className="flex-1 text-[0.95rem]" aria-live="polite">
+          Voir mon panier
+          <span className="opacity-70">
+            {" · "}
             {panier.nombre} article{panier.nombre > 1 ? "s" : ""}
           </span>
         </span>
-        <span className="text-lg font-extrabold tabular-nums">
+        <span className="text-[0.95rem] font-medium tabular-nums">
           {formaterPrix(panier.total)}
         </span>
-        <ChevronRight aria-hidden className="size-5" />
+        <ChevronRight aria-hidden className="size-4" strokeWidth={1.75} />
       </Link>
     </div>
   );

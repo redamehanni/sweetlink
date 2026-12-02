@@ -21,8 +21,8 @@ export function BadgeEtat({ campagne }: { campagne: CampagneLue }) {
 function Chiffre({ libelle, valeur, detail }: { libelle: string; valeur: string; detail?: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-input bg-surface px-3 py-2.5">
-      <dt className="text-xs font-bold text-text-muted">{libelle}</dt>
-      <dd className="text-xl leading-tight font-extrabold text-heading tabular-nums">{valeur}</dd>
+      <dt className="text-xs font-medium text-text-muted">{libelle}</dt>
+      <dd className="text-xl leading-tight font-semibold text-heading tabular-nums">{valeur}</dd>
       {detail ? <dd className="text-xs text-text-muted">{detail}</dd> : null}
     </div>
   );

@@ -42,8 +42,8 @@ async function Contenu({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3">
-        <h1 className="font-display text-4xl text-heading">Historique</h1>
-        <Link href="/app/commandes" className="min-h-11 text-sm font-bold text-heading underline underline-offset-4">
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Historique</h1>
+        <Link href="/app/commandes" className="min-h-11 text-sm font-medium text-heading underline underline-offset-4">
           Commandes en cours
         </Link>
       </div>
@@ -77,9 +77,9 @@ async function Contenu({
       )}
       {pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center justify-between gap-3">
-          {index > 0 ? <Link href={lien(index)} className="min-h-11 font-bold text-heading underline">Page précédente</Link> : <span />}
+          {index > 0 ? <Link href={lien(index)} className="min-h-11 font-medium text-heading underline">Page précédente</Link> : <span />}
           <span className="text-sm text-text-muted">Page {index + 1} sur {pages}</span>
-          {index + 1 < pages ? <Link href={lien(index + 2)} className="min-h-11 font-bold text-heading underline">Page suivante</Link> : <span />}
+          {index + 1 < pages ? <Link href={lien(index + 2)} className="min-h-11 font-medium text-heading underline">Page suivante</Link> : <span />}
         </nav>
       ) : null}
     </div>

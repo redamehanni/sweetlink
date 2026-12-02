@@ -29,8 +29,8 @@ async function Contenu({ params }: { params: PageProps<"/[slug]/panier">["params
 
   return (
     <CadreBoutique boutique={boutique} retour={{ href: `/${boutique.slug}`, libelle: "Continuer mes achats" }}>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[length:var(--text-h1)] leading-[0.95] text-on-bg">Finaliser ma commande</h1>
+      <div className="flex flex-col gap-2 pt-2">
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-on-bg">Finaliser ma commande</h1>
         <p className="text-on-bg-muted">Retrait en boutique, paiement sur place.</p>
       </div>
       <Suspense fallback={<Skeleton className="h-96 w-full" />}>

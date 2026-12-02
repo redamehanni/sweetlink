@@ -22,8 +22,8 @@ function Indicateur({
         accent && "ring-2 ring-primary",
       )}
     >
-      <span className="text-sm font-bold text-text-muted">{libelle}</span>
-      <span className="font-display text-3xl leading-none font-bold text-heading tabular-nums">{valeur}</span>
+      <span className="text-sm font-medium text-text-muted">{libelle}</span>
+      <span className="font-display text-3xl leading-none font-medium text-heading tabular-nums">{valeur}</span>
     </Link>
   );
 }
@@ -35,7 +35,7 @@ export async function SyntheseJour() {
 
   return (
     <section aria-labelledby="titre-jour" className="flex flex-col gap-3">
-      <h2 id="titre-jour" className="font-display text-2xl text-heading">
+      <h2 id="titre-jour" className="text-[length:var(--text-h2)] text-heading">
         Aujourd’hui
       </h2>
       {vide ? (

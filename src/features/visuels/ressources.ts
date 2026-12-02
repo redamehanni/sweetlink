@@ -2,7 +2,6 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { HAUTEUR_VISUEL, LARGEUR_VISUEL } from "./modele";
 
 const DOSSIER_POLICES = path.join(process.cwd(), "src/features/visuels/polices");
 const PUBLIC = path.join(process.cwd(), "public");
@@ -11,20 +10,18 @@ async function police(fichier: string) {
   return readFile(path.join(DOSSIER_POLICES, fichier));
 }
 
-const [playfair, playfairItalique, nunito, nunitoNoir, caveat] = await Promise.all([
-  police("PlayfairDisplay-Bold.ttf"),
-  police("PlayfairDisplay-BoldItalic.ttf"),
-  police("NunitoSans-Bold.ttf"),
-  police("NunitoSans-Black.ttf"),
-  police("Caveat-Bold.ttf"),
+const [serif, serifItalique, sans, sansDemiGras] = await Promise.all([
+  police("InstrumentSerif-Regular.ttf"),
+  police("InstrumentSerif-Italic.ttf"),
+  police("InstrumentSans-Medium.ttf"),
+  police("InstrumentSans-SemiBold.ttf"),
 ]);
 
 export const POLICES_VISUEL = [
-  { name: "Playfair", data: playfair, weight: 700, style: "normal" },
-  { name: "Playfair", data: playfairItalique, weight: 700, style: "italic" },
-  { name: "Nunito", data: nunito, weight: 700, style: "normal" },
-  { name: "Nunito", data: nunitoNoir, weight: 900, style: "normal" },
-  { name: "Caveat", data: caveat, weight: 700, style: "normal" },
+  { name: "Serif", data: serif, weight: 400, style: "normal" },
+  { name: "Serif", data: serifItalique, weight: 400, style: "italic" },
+  { name: "Sans", data: sans, weight: 500, style: "normal" },
+  { name: "Sans", data: sansDemiGras, weight: 600, style: "normal" },
 ] as const;
 
 const images = new Map<string, Promise<string>>();
@@ -55,19 +52,5 @@ export function stickerPng(src: string): Promise<string> {
       .png()
       .toBuffer();
     return `data:image/png;base64,${png.toString("base64")}`;
-  });
-}
-
-/** Papier ivoire répété sur toute la story. */
-export function fondPapier(): Promise<string> {
-  return memoriser("fond", async () => {
-    const tuile = await readFile(fichierPublic("/textures/papier-ivoire.webp"));
-    const jpeg = await sharp({
-      create: { width: LARGEUR_VISUEL, height: HAUTEUR_VISUEL, channels: 3, background: "#f8efe3" },
-    })
-      .composite([{ input: tuile, tile: true }])
-      .jpeg({ quality: 82 })
-      .toBuffer();
-    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   });
 }

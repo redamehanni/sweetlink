@@ -7,7 +7,7 @@ export default function PageMotDePasseOublie() {
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Mot de passe oublié</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Mot de passe oublié</h1>
         <p className="text-text-muted">Indiquez votre email : nous vous enverrons un lien pour en choisir un nouveau.</p>
       </header>
       <FormulaireMotDePasseOublie />

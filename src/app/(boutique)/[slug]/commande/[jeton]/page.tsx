@@ -5,16 +5,9 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import {
-  CoeurTrait,
-  CroissantTrait,
-  Tampon,
-  Ticket,
-  TicketSeparateur,
-} from "@/components/brand/scrap";
-import { Sticker } from "@/components/brand/sticker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Recu, RecuSeparateur } from "@/components/ui/recu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { lireBoutique } from "@/features/boutique/lecture";
 import { CadreBoutique } from "@/features/boutique/ui/cadre";
@@ -66,34 +59,20 @@ const recapitulatifSchema = z.object({
   ),
 });
 
-/** tampon : mention encrée sur le ticket, toujours fidèle au statut réel. */
 const STATUTS: Record<
   string,
   {
     libelle: string;
     ton: "information" | "succes" | "erreur" | "neutre";
-    tampon: string;
   }
 > = {
-  new: {
-    libelle: "Reçue, en attente de confirmation",
-    ton: "information",
-    tampon: "Commande reçue",
-  },
-  confirmed: {
-    libelle: "Confirmée",
-    ton: "succes",
-    tampon: "Commande confirmée",
-  },
-  preparing: {
-    libelle: "En préparation",
-    ton: "succes",
-    tampon: "En préparation",
-  },
-  ready: { libelle: "Prête à retirer", ton: "succes", tampon: "Prête !" },
-  picked_up: { libelle: "Retirée", ton: "neutre", tampon: "Retirée" },
-  cancelled: { libelle: "Annulée", ton: "erreur", tampon: "Annulée" },
-  refunded: { libelle: "Remboursée", ton: "neutre", tampon: "Remboursée" },
+  new: { libelle: "Reçue, en attente de confirmation", ton: "information" },
+  confirmed: { libelle: "Confirmée", ton: "succes" },
+  preparing: { libelle: "En préparation", ton: "succes" },
+  ready: { libelle: "Prête à retirer", ton: "succes" },
+  picked_up: { libelle: "Retirée", ton: "neutre" },
+  cancelled: { libelle: "Annulée", ton: "erreur" },
+  refunded: { libelle: "Remboursée", ton: "neutre" },
 };
 
 export default function PageCommande({ params }: Proprietes) {
@@ -126,7 +105,6 @@ async function Contenu({ params }: { params: Proprietes["params"] }) {
   const statut = STATUTS[commande.statut] ?? {
     libelle: commande.statut,
     ton: "neutre" as const,
-    tampon: commande.statut,
   };
   const adresse = [
     commande.etablissement.adresse,
@@ -143,85 +121,66 @@ async function Contenu({ params }: { params: Proprietes["params"] }) {
       retour={{ href: `/${boutique.slug}`, libelle: "La boutique" }}
     >
       <ViderPanier businessId={boutique.id} />
-      <section className="relative flex flex-col items-center gap-2 pt-1 text-center">
-        <Tampon className="mb-1 text-[1.15rem]">{statut.tampon}</Tampon>
-        <h1 className="text-[length:var(--text-h1)] leading-[1.02] text-on-bg">
-          Merci {commande.prenom}{" "}
-          <CoeurTrait className="inline size-7 align-[-3px] text-[var(--sl-rose-ancien)]" />
+      <section className="flex flex-col items-start gap-3 pt-4">
+        <Badge ton={statut.ton}>{statut.libelle}</Badge>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-on-bg">
+          Merci {commande.prenom}.
         </h1>
         <p className="max-w-sm text-on-bg-muted">
           Gardez cette page : elle affiche l’état de votre commande.
         </p>
-        <Badge ton={statut.ton} className="text-sm">
-          {statut.libelle}
-        </Badge>
       </section>
 
-      <div className="relative mx-auto w-full max-w-md">
-        <Ticket>
-          <div className="flex flex-col items-center gap-0.5 text-center">
-            <CroissantTrait className="mb-1 h-7 w-14 opacity-75" />
-            <p className="text-[0.95rem] font-bold tracking-[0.06em] uppercase">
-              {commande.boutique.nom}
-            </p>
-            <TicketSeparateur className="my-2 w-full" />
-            <p className="text-sm font-bold tracking-[0.22em] uppercase">
-              Commande
-            </p>
-            <p className="text-[1.65rem] leading-tight font-bold tracking-[0.06em] tabular-nums">
+      <div className="w-full max-w-md">
+        <Recu>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="sl-surtitre">{commande.boutique.nom}</p>
+            <p className="shrink-0 text-sm whitespace-nowrap text-text-muted tabular-nums">
               N° {commande.numero}
             </p>
           </div>
-          <TicketSeparateur />
+          <RecuSeparateur />
           <section
             aria-labelledby="titre-retrait"
             className="flex flex-col gap-1.5"
           >
             <h2
               id="titre-retrait"
-              className="flex items-center gap-1.5 font-[family-name:var(--font-courier)] text-sm font-bold tracking-[0.12em] text-[var(--sl-chocolat-profond)] uppercase"
+              className="sl-surtitre flex items-center gap-1.5 font-sans"
             >
-              <CalendarClock aria-hidden className="size-4" />
+              <CalendarClock aria-hidden className="size-3.5" strokeWidth={1.75} />
               Retrait
             </h2>
-            <p className="font-sans text-[1.1rem] leading-snug font-extrabold">
+            <p className="font-display text-2xl leading-snug">
               {libelleRetrait(
                 commande.retrait_debut,
                 commande.retrait_fin,
                 commande.boutique.fuseau,
               )}
             </p>
-            <p className="flex items-start gap-1.5 text-sm">
-              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <p className="flex items-start gap-1.5 text-sm text-text-muted">
+              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
               <span>
                 {commande.etablissement.nom}
                 {adresse ? ` · ${adresse}` : ""}
               </span>
             </p>
           </section>
-          <TicketSeparateur />
+          <RecuSeparateur />
           <section aria-labelledby="titre-recapitulatif">
             <h2 id="titre-recapitulatif" className="sr-only">
               Récapitulatif
             </h2>
-            <p
-              aria-hidden
-              className="grid grid-cols-[1fr_2.5rem_4.5rem] text-xs font-bold tracking-[0.1em] uppercase"
-            >
-              <span>Produit</span>
-              <span className="text-center">Qté</span>
-              <span className="text-right">Prix</span>
-            </p>
-            <ul className="mt-1 flex flex-col">
+            <ul className="flex flex-col">
               {commande.lignes.map((ligne, rang) => (
                 <li
                   key={`${ligne.nom}-${rang}`}
-                  className="grid grid-cols-[1fr_2.5rem_4.5rem] items-start py-1.5"
+                  className="grid grid-cols-[1fr_2.5rem_4.5rem] items-start border-b border-border py-3 first:pt-0"
                 >
                   <span className="flex min-w-0 flex-col">
-                    <span className="font-bold">{ligne.nom}</span>
+                    <span className="font-medium">{ligne.nom}</span>
                     {ligne.options.map((option) => (
-                      <span key={option.option} className="text-sm">
+                      <span key={option.option} className="text-sm text-text-muted">
                         {option.option} :{" "}
                         {option.texte
                           ? `« ${option.texte} »`
@@ -231,51 +190,36 @@ async function Contenu({ params }: { params: Proprietes["params"] }) {
                       </span>
                     ))}
                   </span>
-                  <span className="text-center tabular-nums">
+                  <span className="text-center text-text-muted tabular-nums">
                     <span className="sr-only">Quantité </span>×{ligne.quantite}
                   </span>
-                  <span className="text-right font-bold tabular-nums">
+                  <span className="text-right tabular-nums">
                     {formaterPrix(ligne.total)}
                   </span>
                 </li>
               ))}
             </ul>
-            <TicketSeparateur />
-            <p className="flex items-baseline justify-between gap-3">
-              <span className="text-lg font-bold tracking-[0.12em] uppercase">
-                Total
-              </span>
-              <span className="text-2xl font-bold tabular-nums">
+            <p className="flex items-baseline justify-between gap-3 pt-4">
+              <span className="sl-surtitre text-heading">Total</span>
+              <span className="font-display text-3xl tabular-nums">
                 {formaterPrix(commande.total_centimes)}
               </span>
             </p>
-            <p className="text-sm">Paiement : au retrait, en boutique.</p>
+            <p className="mt-1 text-sm text-text-muted">Paiement au retrait, en boutique.</p>
           </section>
-          <div aria-hidden className="mt-4 flex items-end justify-between">
-            <span className="sl-note -rotate-6 text-[1.45rem] text-[var(--sl-rose-encre)]">
-              Merci et à bientôt !
-            </span>
-            <CroissantTrait className="h-9 w-16 opacity-60" />
-          </div>
-        </Ticket>
-        <Sticker
-          decoration="fraise"
-          taille={46}
-          inclinaison={12}
-          className="absolute -top-4 -right-2"
-        />
+        </Recu>
       </div>
 
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-start gap-2">
         {commande.boutique.telephone ? (
           <Button asChild variante="secondaire">
             <a href={`tel:${commande.boutique.telephone}`}>
-              <Phone aria-hidden className="size-4" />
+              <Phone aria-hidden className="size-4" strokeWidth={1.75} />
               Un imprévu ? Appeler la boutique
             </a>
           </Button>
         ) : null}
-        <Button asChild variante="fantome" className="text-on-bg">
+        <Button asChild variante="fantome" className="-ml-5 text-on-bg">
           <Link href={`/${boutique.slug}`}>Retour à la boutique</Link>
         </Button>
       </div>

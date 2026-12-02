@@ -44,7 +44,7 @@ async function Contenu() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Catalogue</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Catalogue</h1>
         <p className="max-w-2xl text-text-muted">
           {nombreModeles} produits types peuvent pré-remplir la boutique. Leurs
           prix sont des exemples : chacun reste en brouillon tant que vous ne
@@ -77,7 +77,7 @@ async function Contenu() {
           <section key={categorie.id} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-2xl text-heading">
+                <h2 className="text-[length:var(--text-h2)] text-heading">
                   {categorie.name}
                 </h2>
                 <Badge>{LIBELLES_SORTE[categorie.kind]}</Badge>
@@ -125,11 +125,11 @@ async function Contenu() {
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <Link
                             href={`/app/catalogue/${produit.id}`}
-                            className="font-display text-[1.05rem] leading-tight font-bold text-heading underline-offset-4 hover:underline"
+                            className="font-display text-[1.05rem] leading-tight font-medium text-heading underline-offset-4 hover:underline"
                           >
                             {produit.name}
                           </Link>
-                          <p className="font-bold text-price tabular-nums">
+                          <p className="font-medium text-price tabular-nums">
                             {formaterPrix(produit.base_price_cents)}
                           </p>
                           <div className="flex flex-wrap gap-2">

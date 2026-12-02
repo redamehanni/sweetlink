@@ -45,7 +45,7 @@ export function VisuelOffre({ chemin, fichier, titre }: { chemin: string; fichie
         width={1080}
         height={1920}
         onError={() => setEtat("indisponible")}
-        className="aspect-[9/16] h-auto w-44 self-center rounded-card border-[1.5px] border-border-soft bg-surface object-cover sm:self-start"
+        className="aspect-[9/16] h-auto w-44 self-center rounded-card border border-border-soft bg-surface object-cover sm:self-start"
       />
       <div className="flex flex-col gap-2">
         <p className="text-sm text-text-muted">

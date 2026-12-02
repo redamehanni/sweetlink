@@ -28,11 +28,11 @@ async function Contenu({ params }: { params: Promise<{ campagne: string }> }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href={`/app/campagnes/${id}`} className="inline-flex min-h-11 items-center text-sm font-bold text-heading">
+      <Link href={`/app/campagnes/${id}`} className="inline-flex min-h-11 items-center text-sm font-medium text-heading">
         ← {campagne.name}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl text-heading">Modifier le brouillon</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Modifier le brouillon</h1>
         <p className="text-text-muted">{INTENTIONS[campagne.intent].libelle}</p>
       </header>
       <FormulaireCampagne

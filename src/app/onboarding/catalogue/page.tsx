@@ -34,7 +34,7 @@ async function Contenu() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Votre catalogue</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Votre catalogue</h1>
         <p className="text-text-muted">
           Partez du catalogue d’une boulangerie, ou créez vos produits un par un. Rien n’est en ligne tant que vous ne
           confirmez pas le prix.

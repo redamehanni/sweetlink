@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Nouveau mot de passe · Sweet Link" 
 export default function PageNouveauMotDePasse() {
   return (
     <>
-      <h1 className="font-display text-4xl text-heading">Nouveau mot de passe</h1>
+      <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Nouveau mot de passe</h1>
       <Suspense fallback={<div className="min-h-64" />}>
         <Contenu />
       </Suspense>

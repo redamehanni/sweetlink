@@ -75,12 +75,12 @@ export function VeilleCommandes({ businessId }: { businessId: string }) {
   return (
     <div className="flex justify-end">
       {son ? (
-        <button type="button" onClick={couper} className="inline-flex min-h-11 items-center gap-2 rounded-button px-3 text-sm font-bold text-heading">
+        <button type="button" onClick={couper} className="inline-flex min-h-11 items-center gap-2 rounded-button px-3 text-sm font-medium text-heading">
           <Bell aria-hidden className="size-4" />
           Son activé
         </button>
       ) : (
-        <button type="button" onClick={() => void activer()} className="inline-flex min-h-11 items-center gap-2 rounded-button px-3 text-sm font-bold text-heading">
+        <button type="button" onClick={() => void activer()} className="inline-flex min-h-11 items-center gap-2 rounded-button px-3 text-sm font-medium text-heading">
           <BellOff aria-hidden className="size-4" />
           Activer le son
         </button>

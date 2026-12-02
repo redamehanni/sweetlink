@@ -72,13 +72,15 @@ export function configParDefaut(themeId: ThemeId = THEME_PAR_DEFAUT): Storefront
  * Config réellement affichée. Un thème mis en réserve est rendu avec le thème par défaut :
  * on garde les choix du commerçant (affichage, mise en page, images) et on remet à zéro
  * ce qui appartient au thème (accents, police, forme, décorations). Rien n'est réécrit en base.
+ * « illustrations » était le réglage par défaut des anciens thèmes : il passe en hybride
+ * pour que les photos déjà envoyées s'affichent.
  */
 export function configAffichee(config: StorefrontConfig): StorefrontConfig {
   if (estThemeVisible(config.themeId)) return config;
   const defaut = configParDefaut();
   return {
     ...defaut,
-    displayMode: config.displayMode,
+    displayMode: config.displayMode === "illustrations" ? "hybrid" : config.displayMode,
     layout: config.layout,
     cardSize: config.cardSize,
     showDescriptions: config.showDescriptions,

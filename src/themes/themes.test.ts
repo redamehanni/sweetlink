@@ -39,10 +39,10 @@ describe("thèmes", () => {
     expect(Object.keys(THEMES).sort()).toEqual([...THEME_IDS].sort());
   });
 
-  it("ne propose que Scrap Cooking, les autres restent archivés", () => {
-    expect(listerThemes().map((theme) => theme.id)).toEqual(["scrap_cooking"]);
+  it("ne propose que Maison, les autres restent archivés", () => {
+    expect(listerThemes().map((theme) => theme.id)).toEqual(["maison"]);
     expect(listerThemesArchives()).toHaveLength(THEME_IDS.length - 1);
-    expect(THEME_PAR_DEFAUT).toBe("scrap_cooking");
+    expect(THEME_PAR_DEFAUT).toBe("maison");
   });
 
   for (const theme of Object.values(THEMES)) {
@@ -150,16 +150,14 @@ describe("palette officielle", () => {
     "utf8",
   );
   it.each([
-    ["creme", "#fff9f1"],
-    ["ivoire", "#f8efe3"],
-    ["beige", "#e9d7c4"],
-    ["kraft", "#d8b596"],
-    ["rose-poudre", "#e6a8b4"],
-    ["rose-ancien", "#c97c6c"],
-    ["vanille", "#f2d7a6"],
-    ["sauge", "#c7d8c3"],
-    ["chocolat", "#654638"],
-    ["brun-cafe", "#8b5e3c"],
+    ["ivoire", "#f6f1ea"],
+    ["lin", "#ede6dc"],
+    ["pierre", "#ddd2c4"],
+    ["blanc", "#fffdf9"],
+    ["encre", "#2a1c16"],
+    ["encre-douce", "#6b5a4f"],
+    ["bordeaux", "#6e2433"],
+    ["olive", "#4c5338"],
   ])("--sl-%s vaut %s", (nom, valeur) => {
     expect(css).toContain(`--sl-${nom}: ${valeur};`);
   });
@@ -210,11 +208,11 @@ describe("préférences du commerçant", () => {
   it("applique l'accent et la forme de bouton choisis", () => {
     const resolu = resolveTheme({
       ...configParDefaut(),
-      accentPrimary: "sauge",
-      buttonShape: "square",
+      accentPrimary: "olive",
+      buttonShape: "pill",
     });
-    expect(resolu.style["--primary"]).toBe("#C7D8C3");
-    expect(resolu.style["--sl-radius-button"]).toBe("4px");
+    expect(resolu.style["--primary"]).toBe("#4C5338");
+    expect(resolu.style["--sl-radius-button"]).toBe("999px");
   });
 
   it("retire le papier texturé quand le commerçant le désactive", () => {
@@ -233,15 +231,21 @@ describe("préférences du commerçant", () => {
 });
 
 describe("thèmes archivés", () => {
-  it("affiche une boutique enregistrée sur un thème archivé avec Scrap Cooking", () => {
+  it("affiche une boutique enregistrée sur un thème archivé avec Maison", () => {
     const stockee = {
       ...configParDefaut("sweet_pink"),
       accentPrimary: "fraise",
     };
     const affichee = configAffichee(stockee);
-    expect(affichee.themeId).toBe("scrap_cooking");
+    expect(affichee.themeId).toBe("maison");
     expect(storefrontConfigSchema.safeParse(affichee).success).toBe(true);
-    expect(resolveTheme(stockee).attributs["data-theme"]).toBe("scrap_cooking");
+    expect(resolveTheme(stockee).attributs["data-theme"]).toBe("maison");
+  });
+
+  it("affiche les photos d'une boutique restée sur le réglage « illustrations » d'un ancien thème", () => {
+    const stockee = configParDefaut("scrap_cooking");
+    expect(stockee.displayMode).toBe("illustrations");
+    expect(configAffichee(stockee).displayMode).toBe("hybrid");
   });
 
   it("garde les choix du commerçant qui ne dépendent pas du thème", () => {

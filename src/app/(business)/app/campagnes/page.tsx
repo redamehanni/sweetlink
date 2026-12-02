@@ -23,7 +23,7 @@ function Groupe({ titre, campagnes, fuseau }: { titre: string; campagnes: Campag
   if (campagnes.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-2xl text-heading">{titre}</h2>
+      <h2 className="text-[length:var(--text-h2)] text-heading">{titre}</h2>
       <ul className="flex flex-col gap-3">
         {campagnes.map((campagne) => (
           <li key={campagne.id}>
@@ -57,7 +57,7 @@ async function Contenu() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Offres</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Offres</h1>
         <p className="max-w-2xl text-text-muted">
           Une offre met quelques produits à prix doux pendant une période courte. Partagez son lien en story : la
           commande se passe dans votre boutique, au prix de l’offre.
@@ -71,7 +71,7 @@ async function Contenu() {
         </Alert>
       ) : peutEcrire ? (
         <section className="flex flex-col gap-3" aria-labelledby="nouvelle-offre">
-          <h2 id="nouvelle-offre" className="font-display text-2xl text-heading">
+          <h2 id="nouvelle-offre" className="text-[length:var(--text-h2)] text-heading">
             Créer une offre
           </h2>
           <ul className="grid gap-3 sm:grid-cols-3">

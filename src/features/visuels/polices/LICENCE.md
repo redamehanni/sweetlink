@@ -1,1 +1,1 @@
-Playfair Display, Nunito Sans et Caveat : instances statiques téléchargées depuis Google Fonts, sous licence SIL Open Font License 1.1 (https://openfontlicense.org). Satori ne lit ni les polices variables ni le WOFF2 : ces fichiers TTF servent uniquement au rendu des visuels.
+Instrument Serif et Instrument Sans : instances statiques téléchargées depuis Google Fonts, sous licence SIL Open Font License 1.1 (https://openfontlicense.org). Satori ne lit ni les polices variables ni le WOFF2 : ces fichiers TTF servent uniquement au rendu des visuels.

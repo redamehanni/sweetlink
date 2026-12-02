@@ -27,10 +27,7 @@ export function LogoBoutique({
   taille: number;
   className?: string;
 }) {
-  const classes = cn(
-    "shrink-0 rounded-full border-[3px] border-[var(--surface-raised)] bg-[var(--surface)] shadow-[0_6px_14px_-8px_rgb(74_50_41/0.55)]",
-    className,
-  );
+  const classes = cn("shrink-0 rounded-full", className);
   if (boutique.logoUrl) {
     return (
       <Image
@@ -38,7 +35,7 @@ export function LogoBoutique({
         alt=""
         width={taille}
         height={taille}
-        className={cn(classes, "object-cover")}
+        className={cn(classes, "bg-surface object-cover ring-1 ring-border")}
         style={{ width: taille, height: taille }}
       />
     );
@@ -46,11 +43,8 @@ export function LogoBoutique({
   return (
     <span
       aria-hidden
-      className={cn(
-        classes,
-        "grid place-items-center font-display font-bold text-heading",
-      )}
-      style={{ width: taille, height: taille, fontSize: taille * 0.36 }}
+      className={cn(classes, "grid place-items-center bg-encre font-display text-ivoire")}
+      style={{ width: taille, height: taille, fontSize: taille * 0.42 }}
     >
       {initiales(boutique.nom)}
     </span>
@@ -69,38 +63,39 @@ export function CadreBoutique({
 }) {
   return (
     <ThemeRoot config={boutique.config} className="min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[calc(7.5rem+env(safe-area-inset-bottom))]">
+      <div
+        className={cn(
+          "mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6",
+          retour ? "pt-[max(0.5rem,env(safe-area-inset-top))]" : "sm:pt-6",
+        )}
+      >
         {retour ? (
-          <header className="flex items-center justify-between gap-3">
+          <header className="-mx-4 flex items-center justify-between gap-3 border-b border-border px-4 pb-2 sm:-mx-6 sm:px-6">
             <Link
               href={retour.href}
-              className="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-button px-2 text-sm font-bold whitespace-nowrap text-on-bg hover:bg-[color-mix(in_srgb,var(--on-bg)_8%,transparent)]"
+              className="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm whitespace-nowrap text-on-bg hover:underline underline-offset-4"
             >
-              <ChevronLeft aria-hidden className="size-5" />
+              <ChevronLeft aria-hidden className="size-4" strokeWidth={1.75} />
               {retour.libelle}
             </Link>
             <Link
               href={`/${boutique.slug}`}
               aria-label={boutique.nom}
-              className="flex min-h-11 min-w-0 items-center gap-2"
+              className="flex min-h-11 min-w-0 items-center gap-2.5"
             >
-              <span className="hidden truncate font-display text-lg font-bold text-on-bg min-[440px]:block">
+              <span className="hidden truncate font-display text-xl text-on-bg min-[440px]:block">
                 {boutique.nom}
               </span>
-              <LogoBoutique boutique={boutique} taille={38} />
+              <LogoBoutique boutique={boutique} taille={34} />
             </Link>
           </header>
         ) : null}
         <main className="flex flex-1 flex-col gap-6">{children}</main>
-        <footer className="flex flex-col items-center gap-1.5 pt-8 text-center text-sm text-on-bg-muted">
-          <span className="sl-pointilles mb-3 w-24" aria-hidden />
+        <footer className="mt-10 flex flex-col items-center gap-2 border-t border-border pt-6 text-center text-[0.8rem] text-on-bg-muted">
           <span>Commande en ligne, paiement au retrait</span>
-          <span className="inline-flex items-center gap-1.5">
-            propulsé par{" "}
-            <Marque
-              taille="sm"
-              className="text-xl text-on-bg [&_span_span]:text-on-bg"
-            />
+          <span className="inline-flex items-baseline gap-1.5">
+            Propulsé par
+            <Marque taille="sm" className="text-[1.05rem] text-on-bg" />
           </span>
         </footer>
       </div>

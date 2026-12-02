@@ -35,7 +35,7 @@ async function Contenu() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">{entreprise.name}</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">{entreprise.name}</h1>
         <p className="text-text-muted">
           Votre boutique est créée{entreprise.city ? ` à ${entreprise.city}` : ""}. Identifiant de la boutique :{" "}
           <span className="font-medium text-heading">{entreprise.slug}</span>.

@@ -14,7 +14,7 @@ export function BarreEtapes({ actuelle }: { actuelle: 1 | 2 | 3 | 4 | 5 }) {
   return (
     <nav aria-label="Étapes de configuration" className="flex flex-col gap-2">
       <p className="text-sm text-text-muted sm:hidden">
-        Étape {actuelle} sur {ETAPES.length} : <span className="font-bold text-heading">{courante.titre}</span>
+        Étape {actuelle} sur {ETAPES.length} : <span className="font-medium text-heading">{courante.titre}</span>
       </p>
       <ol className="grid grid-cols-5">
         {ETAPES.map((etape, index) => {
@@ -27,26 +27,26 @@ export function BarreEtapes({ actuelle }: { actuelle: 1 | 2 | 3 | 4 | 5 }) {
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute top-[0.95rem] right-1/2 left-[-50%] h-0.5 -translate-y-1/2",
-                    numero <= actuelle ? "bg-primary" : "sl-pointilles",
+                    "absolute top-[0.95rem] right-1/2 left-[-50%] h-px -translate-y-1/2",
+                    numero <= actuelle ? "bg-primary" : "bg-border",
                   )}
                 />
               ) : null}
               <span
                 aria-hidden
                 className={cn(
-                  "relative grid size-[1.9rem] place-items-center rounded-full border-[1.5px] text-sm font-extrabold",
+                  "relative grid size-[1.9rem] place-items-center rounded-full border text-[0.8rem] font-medium tabular-nums",
                   faite && "border-primary bg-primary text-primary-fg",
-                  enCours && "border-heading bg-surface-raised text-heading shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_55%,transparent)]",
+                  enCours && "border-heading bg-surface-raised text-heading ring-4 ring-bg-muted",
                   !faite && !enCours && "border-border bg-surface text-text-muted",
                 )}
               >
-                {faite ? <Check className="size-4" strokeWidth={3} /> : numero}
+                {faite ? <Check className="size-3.5" strokeWidth={2} /> : numero}
               </span>
               <span
                 className={cn(
                   "sr-only text-center text-xs leading-tight sm:not-sr-only",
-                  enCours ? "font-bold text-heading" : "text-text-muted",
+                  enCours ? "font-medium text-heading" : "text-text-muted",
                 )}
               >
                 {etape.titre}

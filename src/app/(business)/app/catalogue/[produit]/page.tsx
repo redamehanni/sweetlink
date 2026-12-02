@@ -80,7 +80,7 @@ async function Contenu({
           className="w-full sm:w-40"
         />
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-4xl text-heading">{produit.name}</h1>
+          <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">{produit.name}</h1>
           <p className="text-lg text-heading">
             {formaterPrix(produit.base_price_cents)}
           </p>
@@ -138,7 +138,7 @@ async function Contenu({
       </Card>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl text-heading">Choix</h2>
+        <h2 className="text-[length:var(--text-h2)] text-heading">Choix</h2>
         {produit.product_options.length === 0 ? (
           <p className="text-sm text-text-muted">
             Aucun choix pour ce produit.
@@ -204,7 +204,7 @@ async function Contenu({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl text-heading">Photos</h2>
+        <h2 className="text-[length:var(--text-h2)] text-heading">Photos</h2>
         {produit.product_images.length === 0 ? (
           <p className="text-sm text-text-muted">
             Aucune photo. L’illustration reste affichée.

@@ -8,7 +8,7 @@ export default function PageInscription() {
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Créer votre compte</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Créer votre compte</h1>
         <p className="text-text-muted">
           Étape 1 sur 5. Vous configurerez ensuite votre boulangerie, votre catalogue et vos horaires.
         </p>

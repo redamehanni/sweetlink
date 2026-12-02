@@ -10,7 +10,7 @@ export default function PageBoulangerie() {
     <>
       <BarreEtapes actuelle={2} />
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Votre boulangerie</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Votre boulangerie</h1>
         <p className="text-text-muted">
           Saisissez votre SIRET : nous vérifions l’établissement auprès du répertoire Sirene de l’INSEE et
           pré-remplissons ce qui peut l’être.

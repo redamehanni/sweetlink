@@ -1,26 +1,18 @@
-import { ChevronDown, Clock, MapPin, Plus, Wallet } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Decoration } from "@/components/brand/decoration";
-import { Note } from "@/components/brand/note";
-import { Bandeau, CoeurTrait } from "@/components/brand/scrap";
 import { CategoryNav } from "@/components/storefront/category-nav";
 import { ProductCard } from "@/components/storefront/product-card";
 import { Button } from "@/components/ui/button";
-import { Ruban } from "@/components/ui/ruban";
-import type { Boutique, CategorieVitrine } from "@/features/boutique/types";
+import type { Boutique } from "@/features/boutique/types";
 import { BarrePanier } from "@/features/boutique/ui/barre-panier";
-import {
-  BoutonAjouter,
-  CLASSES_BOUTON_CARTE,
-} from "@/features/boutique/ui/bouton-ajouter";
+import { BoutonAjouter } from "@/features/boutique/ui/bouton-ajouter";
 import { LogoBoutique } from "@/features/boutique/ui/cadre";
+import { CLASSES_BOUTON_CARTE } from "@/features/boutique/ui/classes";
 import { JOURS_SEMAINE } from "@/features/horaires/constantes";
-import { resolveProductVisual } from "@/illustrations/resolve-visual";
-import { trouverIllustration } from "@/illustrations/registry";
 import { cn } from "@/lib/cn";
 import { formaterHeureMurale } from "@/lib/dates";
-import { resolveTheme } from "@/themes/resolve";
+
 function resumerPlages(boutique: Boutique) {
   const plages = boutique.magasin?.plages ?? [];
   return JOURS_SEMAINE.map((jour) => ({
@@ -34,92 +26,49 @@ function resumerPlages(boutique: Boutique) {
   }));
 }
 
-function iconeCategorie(categorie: CategorieVitrine) {
-  const choisie = trouverIllustration(categorie.illustrationId);
-  if (choisie) return choisie.src;
-  const premier = categorie.produits[0];
-  const visuel = resolveProductVisual(
-    {
-      illustrationId: premier?.illustrationId,
-      categorieIllustrationId: premier?.categorieIllustrationId,
-    },
-    "illustrations",
+function Entete({ boutique, surtitre }: { boutique: Boutique; surtitre: string }) {
+  const titre = (
+    <h1
+      id="nom-boutique"
+      className={cn(
+        "text-[length:var(--text-h1)] leading-[1.02]",
+        !boutique.couvertureUrl && "text-ivoire",
+      )}
+    >
+      {boutique.nom}
+    </h1>
   );
-  return visuel.type === "illustration" ? visuel.illustration.src : null;
-}
 
-/** Quatre visuels du catalogue pour composer le collage quand la boutique n'a pas de bannière. */
-function stickersDuCollage(boutique: Boutique) {
-  const vus = new Set<string>();
-  const sources: string[] = [];
-  for (const produit of boutique.categories.flatMap(
-    (categorie) => categorie.produits,
-  )) {
-    const visuel = resolveProductVisual(
-      {
-        illustrationId: produit.illustrationId,
-        categorieIllustrationId: produit.categorieIllustrationId,
-      },
-      "illustrations",
+  if (!boutique.couvertureUrl) {
+    return (
+      <div className="-mx-4 flex flex-col gap-3 bg-encre px-4 pt-10 pb-8 sm:mx-0 sm:rounded-card sm:px-8 sm:pt-14">
+        <LogoBoutique boutique={boutique} taille={52} className="ring-1 ring-ivoire/30" />
+        <p className="sl-surtitre text-ivoire/70">{surtitre}</p>
+        {titre}
+      </div>
     );
-    if (visuel.type !== "illustration" || vus.has(visuel.illustration.id))
-      continue;
-    vus.add(visuel.illustration.id);
-    sources.push(visuel.illustration.src);
-    if (sources.length === 4) break;
   }
-  return sources;
-}
 
-const POSES_COLLAGE = [
-  "left-[6%] top-[12%] w-[24%] max-w-32 -rotate-[9deg]",
-  "right-[8%] top-[6%] w-[22%] max-w-28 rotate-[8deg]",
-  "left-[34%] top-[26%] w-[20%] max-w-24 rotate-[3deg]",
-  "right-[33%] top-[2%] w-[16%] max-w-20 -rotate-[6deg]",
-];
-
-function Banniere({ boutique }: { boutique: Boutique }) {
-  const collage = boutique.couvertureUrl ? [] : stickersDuCollage(boutique);
   return (
-    <div className="relative">
-      <div
-        className={cn(
-          "sl-dechire relative h-44 overflow-hidden sm:h-64 sm:rounded-t-[var(--sl-radius-card)]",
-          !boutique.couvertureUrl && "sl-papier-kraft",
-        )}
-      >
-        {boutique.couvertureUrl ? (
-          <Image
-            src={boutique.couvertureUrl}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 1024px) 1024px, 100vw"
-            className="object-cover"
-          />
-        ) : (
-          <>
-            <span
-              aria-hidden
-              className="absolute -top-16 -left-10 size-56 bg-[image:var(--sl-lavis-rose)] bg-contain bg-no-repeat opacity-80"
-            />
-            {collage.map((src, index) => (
-              <Image
-                key={src}
-                src={src}
-                alt=""
-                width={160}
-                height={160}
-                priority={index < 2}
-                style={{ height: "auto" }}
-                className={cn(
-                  "sl-sticker pointer-events-none absolute",
-                  POSES_COLLAGE[index],
-                )}
-              />
-            ))}
-          </>
-        )}
+    <div className="flex flex-col">
+      <div className="relative -mx-4 h-52 overflow-hidden sm:mx-0 sm:h-72 sm:rounded-card">
+        <Image
+          src={boutique.couvertureUrl}
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <LogoBoutique
+        boutique={boutique}
+        taille={60}
+        className="relative z-[1] -mt-8 ml-1 ring-4 ring-bg sm:ml-6"
+      />
+      <div className="mt-4 flex flex-col gap-2 sm:px-6">
+        <p className="sl-surtitre">{surtitre}</p>
+        {titre}
       </div>
     </div>
   );
@@ -127,118 +76,85 @@ function Banniere({ boutique }: { boutique: Boutique }) {
 
 export function Vitrine({ boutique }: { boutique: Boutique }) {
   const { config, magasin } = boutique;
-  const { theme } = resolveTheme(config);
   const adresse = [
     magasin?.adresse,
     [magasin?.codePostal, magasin?.ville].filter(Boolean).join(" "),
   ]
     .filter(Boolean)
     .join(", ");
+  const surtitre = ["Commande en ligne", magasin?.ville]
+    .filter(Boolean)
+    .join(" · ");
   const produits = boutique.categories.flatMap(
     (categorie) => categorie.produits,
   );
   const rangs = new Map(
     produits.map((produit, index) => [produit.id, index + 1]),
   );
-  const decorations = config.decorations.enabled
-    ? config.decorations.items
-    : [];
-  const fleur = decorations[0] ?? null;
-  const premierCoupDeCoeur =
-    produits.find((produit) => produit.enAvant)?.id ?? produits[0]?.id;
 
   return (
     <>
-      <section
-        aria-labelledby="nom-boutique"
-        className="-mx-4 flex flex-col sm:mx-0"
-      >
-        <Banniere boutique={boutique} />
+      <section aria-labelledby="nom-boutique" className="flex flex-col">
+        <Entete boutique={boutique} surtitre={surtitre} />
 
-        <div className="relative z-[2] -mt-12 px-3 sm:px-8">
-          <div className="sl-carte sl-coupe-main relative -rotate-[0.6deg] px-4 pt-6 pb-4 sm:px-6">
-            <Ruban position="haut-centre" className="w-20" />
-            {fleur ? (
-              <Decoration
-                id={fleur}
-                taille={44}
-                inclinaison={14}
-                className="absolute -top-6 -right-2"
-              />
+        <div className="mt-4 flex flex-col gap-4 sm:px-6">
+          {boutique.description ? (
+            <p className="max-w-prose text-[0.98rem] leading-relaxed text-on-bg-muted">
+              {boutique.description}
+            </p>
+          ) : null}
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[0.88rem]">
+            {adresse ? (
+              <>
+                <dt className="text-on-bg-muted">Retrait</dt>
+                <dd className="text-on-bg">{adresse}</dd>
+              </>
             ) : null}
-            <div className="flex items-center gap-3">
-              <LogoBoutique boutique={boutique} taille={64} />
-              <div className="flex min-w-0 flex-col">
-                <h1
-                  id="nom-boutique"
-                  className="text-[length:var(--text-h1)] leading-[1.02] text-heading"
-                >
-                  {boutique.nom}
-                </h1>
-                {boutique.instagram ? (
+            {boutique.paiementRetrait ? (
+              <>
+                <dt className="text-on-bg-muted">Paiement</dt>
+                <dd className="text-on-bg">Sur place, au retrait</dd>
+              </>
+            ) : null}
+            {boutique.instagram ? (
+              <>
+                <dt className="text-on-bg-muted">Instagram</dt>
+                <dd>
                   <Link
                     href={`https://www.instagram.com/${encodeURIComponent(boutique.instagram)}/`}
-                    className="-my-2 inline-flex min-h-11 items-center self-start text-sm font-bold text-text-muted underline-offset-4 hover:underline"
+                    className="-my-3 inline-flex min-h-11 items-center text-on-bg underline-offset-4 hover:underline"
                   >
                     @{boutique.instagram}
                   </Link>
-                ) : null}
-              </div>
-            </div>
-            {boutique.description ? (
-              <p className="mt-3 text-[0.98rem] leading-relaxed">
-                {boutique.description}
-              </p>
+                </dd>
+              </>
             ) : null}
-            {theme.annotations ? (
-              <Note className="mt-2 text-[var(--sl-rose-encre)]">
-                à commander en ligne, à retirer en boutique{" "}
-                <CoeurTrait className="inline size-5 align-[-2px]" />
-              </Note>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-3 px-4 sm:px-8">
-          <ul className="flex flex-wrap gap-2 text-sm">
-            {adresse ? (
-              <li className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] border border-border/50 bg-surface px-3 py-1 font-semibold text-text">
-                <MapPin aria-hidden className="size-4 shrink-0 text-price" />
-                <span>Retrait : {adresse}</span>
-              </li>
-            ) : null}
-            {boutique.paiementRetrait ? (
-              <li className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] border border-border/50 bg-surface px-3 py-1 font-semibold text-text">
-                <Wallet aria-hidden className="size-4 shrink-0 text-price" />
-                Paiement au retrait
-              </li>
-            ) : null}
-          </ul>
-          <details className="group sl-carte max-w-md overflow-hidden p-0 text-sm">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-bold [&::-webkit-details-marker]:hidden">
-              <Clock aria-hidden className="size-4 text-price" />
+          </dl>
+          <details className="group border-y border-border text-[0.9rem]">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
               Horaires de retrait
               <ChevronDown
                 aria-hidden
+                strokeWidth={1.5}
                 className="ml-auto size-4 transition-transform group-open:rotate-180"
               />
             </summary>
-            <ul className="sl-papier-ligne flex flex-col border-t border-dashed border-border py-2 pr-4 pl-10">
+            <ul className="flex flex-col pb-3">
               {resumerPlages(boutique).map((jour) => (
                 <li
                   key={jour.nom}
-                  className="flex min-h-[1.6rem] items-center justify-between gap-4"
+                  className="flex min-h-8 items-center justify-between gap-4"
                 >
-                  <span className="font-semibold">{jour.nom}</span>
+                  <span>{jour.nom}</span>
                   <span
                     className={cn(
                       "tabular-nums",
-                      jour.plages.length === 0 && "text-text-muted",
+                      jour.plages.length === 0 && "text-on-bg-muted",
                     )}
                   >
                     {jour.plages.length > 0
                       ? jour.plages.join(", ")
-                      : "Pas de retrait"}
+                      : "Fermé"}
                   </span>
                 </li>
               ))}
@@ -248,12 +164,11 @@ export function Vitrine({ boutique }: { boutique: Boutique }) {
       </section>
 
       {boutique.categories.length === 0 ? (
-        <div className="sl-carte flex flex-col items-center gap-2 p-8 text-center">
-          <Decoration id="coeur" taille={56} />
-          <p className="font-display text-2xl font-bold text-heading">
+        <div className="flex flex-col items-center gap-2 border-y border-border py-12 text-center">
+          <p className="font-display text-3xl text-heading">
             La carte arrive bientôt
           </p>
-          <p className="text-text-muted">
+          <p className="text-on-bg-muted">
             La boutique prépare ses produits. Revenez un peu plus tard.
           </p>
         </div>
@@ -266,113 +181,90 @@ export function Vitrine({ boutique }: { boutique: Boutique }) {
               categories={boutique.categories.map((categorie) => ({
                 id: categorie.id,
                 label: categorie.nom,
-                icone: iconeCategorie(categorie),
               }))}
               active={boutique.categories[0].id}
-              className="sticky top-0 z-10 -mb-2 bg-[#feece4]/80 pt-1 shadow-[0_8px_10px_-10px_rgb(74_50_41/0.35)] backdrop-blur-md"
+              className="sticky top-0 z-10 -mb-2 border-b border-border bg-bg/95 backdrop-blur-sm"
             />
           ) : null}
-          {boutique.categories.map((categorie) => {
-            const icone = iconeCategorie(categorie);
-            return (
-              <section
-                key={categorie.id}
-                id={categorie.id}
-                aria-labelledby={`titre-${categorie.id}`}
-                className="flex scroll-mt-28 flex-col gap-4"
-              >
-                <div className="flex items-center gap-1">
-                  <h3
-                    id={`titre-${categorie.id}`}
-                    className="text-[length:var(--text-h3)] leading-none"
-                  >
-                    <Bandeau>
-                      {icone ? (
-                        <Image
-                          src={icone}
-                          alt=""
-                          width={30}
-                          height={30}
-                          className="sl-sticker -my-1 -ml-1 size-[30px]"
-                        />
-                      ) : null}
-                      {categorie.nom}
-                      <CoeurTrait className="size-4 text-[var(--sl-rose-ancien)]" />
-                    </Bandeau>
-                  </h3>
-                  <span className="ml-auto text-sm text-on-bg-muted">
-                    {categorie.produits.length} produit
-                    {categorie.produits.length > 1 ? "s" : ""}
-                  </span>
-                </div>
-                <div
-                  className={cn(
-                    "grid gap-3 sm:gap-5",
-                    config.layout === "list"
-                      ? "grid-cols-1 sm:grid-cols-2"
-                      : "grid-cols-2 md:grid-cols-3",
-                  )}
+          {boutique.categories.map((categorie) => (
+            <section
+              key={categorie.id}
+              id={categorie.id}
+              aria-labelledby={`titre-${categorie.id}`}
+              className="flex scroll-mt-20 flex-col gap-4 pt-2"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3
+                  id={`titre-${categorie.id}`}
+                  className="text-[length:var(--text-h2)]"
                 >
-                  {categorie.produits.map((produit) => {
-                    const href = `/${boutique.slug}/produit/${produit.id}`;
-                    return (
-                      <ProductCard
-                        key={produit.id}
-                        nom={produit.nom}
-                        description={produit.description}
-                        prixCentimes={produit.prix}
-                        visuel={{
-                          illustrationId: produit.illustrationId,
-                          categorieIllustrationId:
-                            produit.categorieIllustrationId,
-                          imageMode: produit.modeImage,
-                          photoUrl: produit.photoUrl,
-                        }}
-                        mode={config.displayMode}
-                        afficherDescription={config.showDescriptions}
-                        rang={rangs.get(produit.id) ?? 0}
-                        lien={href}
-                        coupDeCoeur={produit.enAvant}
-                        ruban={produit.id === premierCoupDeCoeur}
-                        action={
-                          produit.options.length > 0 ? (
-                            <Button
-                              asChild
-                              taille="sm"
-                              className={CLASSES_BOUTON_CARTE}
+                  {categorie.nom}
+                </h3>
+                <span className="text-[0.8rem] text-on-bg-muted tabular-nums">
+                  {categorie.produits.length} produit
+                  {categorie.produits.length > 1 ? "s" : ""}
+                </span>
+              </div>
+              <div
+                className={cn(
+                  "grid gap-3 sm:gap-5",
+                  config.layout === "list"
+                    ? "grid-cols-1 sm:grid-cols-2"
+                    : "grid-cols-2 md:grid-cols-3",
+                )}
+              >
+                {categorie.produits.map((produit) => {
+                  const href = `/${boutique.slug}/produit/${produit.id}`;
+                  return (
+                    <ProductCard
+                      key={produit.id}
+                      nom={produit.nom}
+                      description={produit.description}
+                      prixCentimes={produit.prix}
+                      visuel={{
+                        illustrationId: produit.illustrationId,
+                        categorieIllustrationId:
+                          produit.categorieIllustrationId,
+                        imageMode: produit.modeImage,
+                        photoUrl: produit.photoUrl,
+                      }}
+                      mode={config.displayMode}
+                      afficherDescription={config.showDescriptions}
+                      rang={rangs.get(produit.id) ?? 0}
+                      lien={href}
+                      coupDeCoeur={produit.enAvant}
+                      action={
+                        produit.options.length > 0 ? (
+                          <Button
+                            asChild
+                            variante="fantome"
+                            className={CLASSES_BOUTON_CARTE}
+                          >
+                            <Link
+                              href={href}
+                              aria-label={`Choisir les options de ${produit.nom}`}
                             >
-                              <Link
-                                href={href}
-                                aria-label={`Choisir les options de ${produit.nom}`}
-                              >
-                                <Plus
-                                  aria-hidden
-                                  className="size-[1.1rem]"
-                                  strokeWidth={2.6}
-                                />
-                                <span
-                                  aria-hidden
-                                  className="hidden min-[420px]:inline"
-                                >
-                                  Choisir
-                                </span>
-                              </Link>
-                            </Button>
-                          ) : (
-                            <BoutonAjouter
-                              businessId={boutique.id}
-                              produitId={produit.id}
-                              nom={produit.nom}
-                            />
-                          )
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
+                              <Plus
+                                aria-hidden
+                                className="size-4"
+                                strokeWidth={1.75}
+                              />
+                            </Link>
+                          </Button>
+                        ) : (
+                          <BoutonAjouter
+                            businessId={boutique.id}
+                            produitId={produit.id}
+                            nom={produit.nom}
+                          />
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </>
       )}
 

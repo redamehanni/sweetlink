@@ -99,14 +99,14 @@ export function FicheProduit({
       {produit.options.map((option) => (
         <fieldset
           key={option.id}
-          className="sl-carte flex flex-col gap-2.5 p-4"
+          className="flex flex-col gap-2.5"
         >
           <legend className="float-left mb-1 flex w-full flex-wrap items-center gap-2">
-            <span className="font-display text-xl font-bold text-heading">
+            <span className="text-[length:var(--text-h2)] text-heading">
               {option.nom}
             </span>
             {option.obligatoire ? (
-              <Badge ton="beurre" className="ml-auto">
+              <Badge className="ml-auto">
                 Obligatoire
               </Badge>
             ) : null}
@@ -122,16 +122,16 @@ export function FicheProduit({
               onChange={(evenement) => ecrire(option, evenement.target.value)}
             />
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col border-t border-border">
               {option.valeurs.map((valeur) => {
                 const coche =
                   choix[option.id]?.valeurs.includes(valeur.id) ?? false;
                 return (
                   <label
                     key={valeur.id}
-                    className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-input border-[1.5px] border-border-soft bg-surface-raised px-3.5 text-text transition-colors hover:border-border has-[:checked]:border-heading has-[:checked]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--surface-raised))] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
+                    className="flex min-h-13 cursor-pointer items-center justify-between gap-3 border-b border-border px-1 text-text transition-colors hover:bg-surface has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
                   >
-                    <span className="flex items-center gap-2.5 font-semibold">
+                    <span className="flex items-center gap-3">
                       <input
                         type={option.type === "single" ? "radio" : "checkbox"}
                         name={`option-${option.id}`}
@@ -141,7 +141,7 @@ export function FicheProduit({
                         onChange={(evenement) =>
                           choisir(option, valeur.id, evenement.target.checked)
                         }
-                        className="size-5 shrink-0 accent-[var(--heading)] focus-visible:outline-none"
+                        className="size-[1.1rem] shrink-0 accent-[var(--heading)] focus-visible:outline-none"
                       />
                       {valeur.libelle}
                       {!valeur.disponible ? (
@@ -149,7 +149,7 @@ export function FicheProduit({
                       ) : null}
                     </span>
                     {supplement(valeur.supplement) ? (
-                      <span className="text-sm font-bold text-price tabular-nums">
+                      <span className="text-sm text-text-muted tabular-nums">
                         {supplement(valeur.supplement)}
                       </span>
                     ) : null}
@@ -174,7 +174,7 @@ export function FicheProduit({
       ))}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="font-bold text-on-bg" id="quantite-libelle">
+        <span className="text-on-bg" id="quantite-libelle">
           Quantité
         </span>
         <Quantite
@@ -201,7 +201,7 @@ export function FicheProduit({
         className="w-full justify-between sm:w-auto sm:justify-center"
       >
         <span className="inline-flex items-center gap-2">
-          <ShoppingBag aria-hidden className="size-5" />
+          <ShoppingBag aria-hidden className="size-[1.1rem]" strokeWidth={1.75} />
           Ajouter au panier
         </span>
         <span className="tabular-nums">
@@ -212,10 +212,10 @@ export function FicheProduit({
       {ajoute ? (
         <Alert ton="succes" aria-live="polite" className="sl-apparition">
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="font-bold">Ajouté au panier.</span>
+            <span className="font-medium">Ajouté au panier.</span>
             <Link
               href={`/${slug}/panier`}
-              className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+              className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
             >
               Voir le panier
             </Link>

@@ -16,10 +16,10 @@ export function CarteCommande({ commande, fuseau }: { commande: CommandeResume; 
       className="sl-carte flex flex-col gap-2 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="font-display text-xl leading-tight font-bold text-heading">{commande.order_number}</span>
+        <span className="font-display text-xl leading-tight font-medium text-heading">{commande.order_number}</span>
         <Badge ton={tonStatut(commande.status)}>{LIBELLES_STATUT[commande.status]}</Badge>
       </span>
-      <span className="font-bold text-heading">
+      <span className="font-medium text-heading">
         {commande.customer_first_name} {commande.customer_last_name}
       </span>
       <span className="text-sm text-text-muted">{retrait}</span>
@@ -27,9 +27,9 @@ export function CarteCommande({ commande, fuseau }: { commande: CommandeResume; 
         <span className="text-text-muted">
           {commande.articles} article{commande.articles > 1 ? "s" : ""} · commandé {formaterDateHeure(commande.created_at, fuseau)}
         </span>
-        <span className="font-extrabold text-price tabular-nums">{formaterPrix(commande.total_cents)}</span>
+        <span className="font-semibold text-price tabular-nums">{formaterPrix(commande.total_cents)}</span>
       </span>
-      {commande.bientot ? <span className="text-sm font-bold text-rose-encre">Retrait dans moins de deux heures</span> : null}
+      {commande.bientot ? <span className="text-sm font-medium text-accent">Retrait dans moins de deux heures</span> : null}
     </Link>
   );
 }

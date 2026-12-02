@@ -29,9 +29,9 @@ export function Filtres({
           href={params(filtre.id)}
           aria-current={filtre.id === actif ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-bold",
+            "inline-flex min-h-11 shrink-0 items-center rounded-button border px-4 text-sm font-medium",
             filtre.id === actif
-              ? "border-[color-mix(in_srgb,var(--primary)_60%,var(--heading))] bg-primary text-primary-fg"
+              ? "border-primary bg-primary text-primary-fg"
               : "border-border-soft bg-surface-raised text-heading",
           )}
         >
@@ -53,9 +53,9 @@ export function Recherche({ action, valeur, nom = "q" }: { action: string; valeu
         name={nom}
         defaultValue={valeur}
         placeholder="Numéro ou nom du client"
-        className="min-h-12 w-full rounded-input border-[1.5px] border-border bg-surface-raised px-3 text-base text-heading"
+        className="min-h-12 w-full rounded-input border border-border bg-surface-raised px-3 text-base text-heading"
       />
-      <button type="submit" className="min-h-12 shrink-0 rounded-button bg-primary px-4 text-sm font-bold text-primary-fg">
+      <button type="submit" className="min-h-12 shrink-0 rounded-button bg-primary px-4 text-sm font-medium text-primary-fg">
         Chercher
       </button>
     </form>

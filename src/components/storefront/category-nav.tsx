@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
-export type CategorieNav = { id: string; label: string; icone?: string | null };
+export type CategorieNav = { id: string; label: string };
 
-/** Catégories illustrées ; la catégorie lue à l'écran reste surlignée. */
+/** Catégories en onglets de texte ; la catégorie lue à l'écran reste soulignée. */
 export function CategoryNav({
   categories,
   active,
@@ -49,8 +48,8 @@ export function CategoryNav({
   }, [courante]);
 
   return (
-    <nav aria-label="Catégories" className={cn("-mx-4 overflow-x-auto px-4 [scrollbar-width:none]", className)}>
-      <ul ref={liste} className="flex w-max gap-2 py-2.5">
+    <nav aria-label="Catégories" className={cn("-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6", className)}>
+      <ul ref={liste} className="flex w-max gap-6">
         {categories.map((categorie) => (
           <li key={categorie.id}>
             <a
@@ -60,9 +59,6 @@ export function CategoryNav({
               aria-current={categorie.id === courante ? "true" : undefined}
               onClick={() => setCourante(categorie.id)}
             >
-              {categorie.icone ? (
-                <Image src={categorie.icone} alt="" width={44} height={44} className="sl-nav-icone" />
-              ) : null}
               {categorie.label}
             </a>
           </li>

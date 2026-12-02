@@ -27,8 +27,8 @@ export function ProductVisual({
     <div
       data-type={visuel.type}
       className={cn(
-        "sl-product-visual relative overflow-hidden rounded-[calc(var(--sl-radius-card)*0.72)] [aspect-ratio:var(--card-ratio)]",
-        visuel.type === "illustration" && "grid place-items-center p-[11%]",
+        "sl-product-visual relative overflow-hidden [aspect-ratio:var(--card-ratio)]",
+        visuel.type === "illustration" && "grid place-items-center p-[16%]",
         className,
       )}
     >

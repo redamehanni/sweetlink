@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Note } from "@/components/brand/note";
-import { Sticker } from "@/components/brand/sticker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardText, CardTitle } from "@/components/ui/card";
@@ -52,26 +50,15 @@ async function Contenu() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl text-heading">
+      <div className="flex flex-col gap-2">
+        <p className="sl-surtitre">Tableau de bord</p>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">
           {adhesion.entreprise.name}
         </h1>
-        <Note className="text-xl text-rose-encre">
-          votre carnet de boutique
-        </Note>
       </div>
       <SyntheseJour />
       {adhesion.entreprise.status === "published" ? (
-        <Card
-          ruban="haut-gauche"
-          className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <Sticker
-            objet="sac_kraft"
-            taille={52}
-            inclinaison={8}
-            className="absolute -top-5 right-3"
-          />
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>Votre boutique</CardTitle>
@@ -93,16 +80,7 @@ async function Contenu() {
           </Button>
         </Card>
       ) : adhesion.entreprise.status === "onboarding" ? (
-        <Card
-          ruban="haut-gauche"
-          className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <Sticker
-            objet="sac_kraft"
-            taille={52}
-            inclinaison={8}
-            className="absolute -top-5 right-3"
-          />
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>Votre boutique</CardTitle>
@@ -142,13 +120,7 @@ async function Contenu() {
             Détail de la demande d’essai
           </Link>
         </Card>
-        <Card className="relative flex flex-col gap-3">
-          <Sticker
-            objet="panier_osier"
-            taille={52}
-            inclinaison={-6}
-            className="absolute -top-4 right-3"
-          />
+        <Card className="flex flex-col gap-3">
           <CardTitle>Catalogue</CardTitle>
           <CardText>
             {compteurs.total} produit{compteurs.total > 1 ? "s" : ""}, dont{" "}
@@ -158,7 +130,7 @@ async function Contenu() {
               : ""}
             .
           </CardText>
-          <Button asChild>
+          <Button asChild variante="secondaire" className="self-start">
             <Link href="/app/catalogue">Gérer le catalogue</Link>
           </Button>
         </Card>

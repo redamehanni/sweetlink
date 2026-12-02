@@ -1,4 +1,5 @@
 export const THEME_IDS = [
+  "maison",
   "scrap_cooking",
   "sweet_pink",
   "vanilla_cream",
@@ -18,6 +19,7 @@ export const FONT_IDS = [
   "young_serif",
   "bricolage",
   "instrument_serif",
+  "instrument_sans",
   "work_sans",
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
@@ -31,17 +33,17 @@ export type ButtonStyle = (typeof BUTTON_STYLES)[number];
 
 /**
  * papier : carte crème ; polaroid : cadre photo incliné ; ticket : étiquette dentelée ; contour : trait fin ;
- * epure : sans cadre ; carnet : papier ivoire coupé à la main (Scrap Cooking).
+ * epure : sans cadre ; carnet : papier ivoire coupé à la main (Scrap Cooking) ; filet : bord d'un pixel, sans ombre (Maison).
  */
-export const CARD_STYLES = ["papier", "polaroid", "ticket", "contour", "epure", "carnet"] as const;
+export const CARD_STYLES = ["papier", "polaroid", "ticket", "contour", "epure", "carnet", "filet"] as const;
 export type CardStyle = (typeof CARD_STYLES)[number];
 
 /** Papier du fond de la boutique. carnet : papier vieilli et taches d'aquarelle (Scrap Cooking). */
 export const PAPERS = ["lisse", "grain", "grille", "kraft", "vichy", "points", "carnet"] as const;
 export type Paper = (typeof PAPERS)[number];
 
-/** languettes : onglets de carnet illustrés (Scrap Cooking). */
-export const NAVIGATION_STYLES = ["stickers", "etiquettes", "onglets", "texte", "languettes"] as const;
+/** languettes : onglets de carnet illustrés (Scrap Cooking) ; filet : texte souligné d'un trait fin (Maison). */
+export const NAVIGATION_STYLES = ["stickers", "etiquettes", "onglets", "texte", "languettes", "filet"] as const;
 export type NavigationStyle = (typeof NAVIGATION_STYLES)[number];
 
 export const DISPLAY_MODES = ["illustrations", "photos", "hybrid"] as const;

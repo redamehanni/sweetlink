@@ -1,6 +1,6 @@
 # Sweet Link — Direction artistique et design system
 
-> **Direction en vigueur depuis le 27/11/2026 : Scrap Cooking (§12).** Les §1 à §11 décrivent la palette et les six thèmes précédents, archivés mais conservés.
+> **Direction en vigueur depuis le 02/12/2026 : Maison (§12).** Elle remplace Scrap Cooking (27/11/2026). Les §1 à §11 décrivent la palette et les thèmes précédents, archivés mais conservés.
 
 > La palette « pastel gourmande » (rose / beige / blanc / marron) du second brief **remplace** la palette indicative initiale. Le vert doux #78866B est conservé comme couleur fonctionnelle « succès ».
 > La phase 2 a posé les jetons et les primitives (boutons, champs, cartes, modales, badges, chargement, erreurs). La phase 3 a ajouté les échelles de couleur, les six thèmes, le moteur de thèmes et les stickers. Ce qui a été réellement construit, et les écarts avec ce document, sont au §11.
@@ -232,74 +232,56 @@ src/app/fondations/                page interne de recette visuelle (noindex, in
 - Le mode photos n'est vérifié que par les tests unitaires : aucun produit d'exemple n'a de photo, et le stockage d'images arrive en phase 5.
 - `illustration_id` est un `text` en base, sans contrainte. La validation se fait côté application (`trouverIllustration`, qui gère aussi les alias) : un identifiant inconnu retombe sur le sticker de la catégorie, puis sur le croissant.
 
-## 12. Scrap Cooking (direction en vigueur)
+## 12. Maison (direction en vigueur)
 
-Carnet de recettes en scrapbooking : papier crème vieilli, kraft, ticket de caisse ancien, masking tape vichy, tampons encrés, traits d'encre, taches d'aquarelle. Chaleureux, gourmand, artisanal, jamais surchargé. Le rose accompagne, le chocolat donne le contraste, le crème et le kraft forment la base.
+Maison de boulangerie-pâtisserie, registre éditorial : fond ivoire uni, encre chocolat, un seul accent bordeaux, titres en serif fin, filets d'un pixel, angles presque droits, aucune ombre. Le produit et la photo portent la gourmandise ; l'interface reste en retrait. Pas de ruban adhésif, de tampon, d'écriture manuscrite, de papier texturé ni de sticker décoratif.
 
 ### Palette
 
 | Nom | Token CSS | Hex | Usage |
 |---|---|---|---|
-| Crème | `--sl-creme` | #FFF9F1 | surfaces, cartes |
-| Ivoire | `--sl-ivoire` | #F8EFE3 | fond de page |
-| Beige | `--sl-beige` | #E9D7C4 | fonds atténués |
-| Kraft | `--sl-kraft` | #D8B596 | bordures, bannière, bandeaux |
-| Rose poudré | `--sl-rose-poudre` | #E6A8B4 | bouton principal, catégorie active |
-| Rose ancien | `--sl-rose-ancien` | #C97C6C | décor seulement (contraste 3,05) |
-| Vanille | `--sl-vanille` | #F2D7A6 | secondaire |
-| Sauge | `--sl-sauge` | #C7D8C3 | accent |
-| Chocolat | `--sl-chocolat` | #654638 | texte |
-| Brun café | `--sl-brun-cafe` | #8B5E3C | prix |
+| Ivoire | `--sl-ivoire` | #F6F1EA | fond de page, `themeColor` |
+| Lin | `--sl-lin` | #EDE6DC | fonds atténués, encarts |
+| Pierre | `--sl-pierre` | #DDD2C4 | filets, bordures |
+| Blanc cassé | `--sl-blanc` | #FFFDF9 | cartes, reçus, champs |
+| Encre | `--sl-encre` | #2A1C16 | texte, titres, bouton principal, bandeau de vitrine |
+| Encre douce | `--sl-encre-douce` | #6B5A4F | texte secondaire, surtitres |
+| Bordeaux | `--sl-bordeaux` | #6E2433 | accent unique : onglet actif, mention d'offre, compteur |
+| Olive | `--sl-olive` | #4C5338 | accent possible d'une boutique |
 
-Tons dérivés : `--sl-chocolat-profond` #4A3229 (titres, texte sur rose), `--sl-encre-douce` #735342 (texte secondaire, 4,92 sur beige), `--sl-rose-encre` #A85A4C (rose lisible en texte, 4,74), `--sl-rose-survol` #DD97A5.
-
-Écart assumé avec la planche : le texte blanc sur rose y fait environ 2:1. Les boutons roses portent donc un texte chocolat profond (5,97).
+Les vignettes d'illustration reposent sur un fond pierre clair (#F1EBE3) en `mix-blend-mode: multiply`, qui efface le liseré blanc des stickers. États : succès olive, erreur brique, attente ocre, information encre douce. Tous les couples texte/fond passent l'AA, vérifié par `themes.test.ts`.
 
 ### Typographie
 
-- Titres : Playfair Display (700, italique disponible).
-- Interface et texte : Nunito Sans.
-- Annotations : Caveat, uniquement en complément. Jamais pour un prix, un créneau, un formulaire ou une donnée de commande.
-- Tickets : Courier Prime (`--font-ticket`). Le créneau de retrait reste en Nunito Sans pour la lisibilité.
+- Titres : Instrument Serif 400, italique pour un mot mis en valeur. Jamais de gras sur la serif.
+- Interface et texte : Instrument Sans (police variable), 400 à 600.
+- Surtitres (`.sl-surtitre`) : petites capitales espacées, 0,72 rem, encre douce. Ils annoncent une section au lieu d'un pictogramme.
+- Échelle : `--text-display`, `--text-h1`, `--text-h2`, `--text-h3` en `clamp()`, corps à 1 rem. Champs à 16 px minimum.
+- Stories : instances statiques TTF des deux mêmes polices dans `src/features/visuels/polices/`.
 
-### Fond de page
+### Formes et composants
 
-`public/textures/fond-aquarelle.webp` (1024 × 1024) : terrazzo crème à éclats rose, caramel et chocolat. Posé une seule fois sur `body::before` en couche fixe (`100lvh`, `cover`), jamais répété ni étiré. La couleur de secours et `themeColor` valent #FEECE4, sa teinte moyenne.
-
-### Matières (`public/textures/`, générées par `npm run textures`)
-
-Papier carnet (vignettes d'illustration des cartes), papier ivoire (cartes, boutons), kraft, ticket, et quatre taches d'aquarelle (rose, vanille, sauge, rond de café). Fichiers WebP de 2 à 15 Ko, produits par `scripts/textures.mts` à partir de bruit SVG.
-
-### Classes et composants
-
-| Élément | Où |
+| Élément | Règle |
 |---|---|
-| Papier ligné, kraft, découpe irrégulière | `.sl-papier-ligne`, `.sl-papier-kraft`, `.sl-coupe-main` |
-| Masking tape vichy | `Ruban` (`motif` : vichy par défaut, uni, rayé, pois) |
-| Bandeau déchiré de catégorie | `Bandeau` (`src/components/brand/scrap.tsx`) |
-| Ticket dentelé, séparateur pointillé | `Ticket`, `TicketSeparateur` |
-| Tampon encré | `Tampon`, décoratif (`aria-hidden`) ; l'état réel reste dans un `Badge` |
-| Traits d'encre | `CroissantTrait`, `CoeurTrait`, `Trombone` |
-| Catégories en onglets de carnet | `data-nav-style="languettes"` |
-| Carte produit sur papier | `data-card-style="carnet"` |
+| Bouton | 4 px d'arrondi, principal plein encre, secondaire au trait encre, fantôme souligné au survol ; 44 px minimum |
+| Carte (`.sl-carte`) | filet pierre de 1 px, 6 px d'arrondi, fond blanc cassé, aucune ombre |
+| Reçu (`Recu`, `RecuSeparateur`) | carte simple et filets : panier, confirmation, suivi |
+| Badge | étiquette rectangulaire de 3 px, 0,72 rem demi-gras |
+| Onglets (vitrine, espace commerçant) | texte seul, filet bordeaux sous l'onglet actif (`aria-current`) |
+| Carte produit | filet, visuel carré, nom et prix en sans 0,95 rem, bouton rond de 44 px cerclé |
 
-### Écrans de la boutique
+### Écrans
 
-- Vitrine : bannière kraft (ou photo) au bord déchiré, fiche de présentation épinglée au masking tape, puces pratiques, horaires sur papier ligné, onglets de catégories collants, bandeaux de catégorie, grille de cartes à deux colonnes. Le bouton d'ajout affiche son libellé à partir de 420 px et reste une icône de 44 px en dessous.
-- Panier : ticket de caisse (nom de la boutique, lignes quantité × produit, prix, total, paiement au retrait), puis créneau et coordonnées sur cartes papier.
-- Confirmation : tampon selon le statut réel (« Commande reçue » tant que la boutique n'a pas confirmé), ticket avec numéro, créneau, adresse, lignes, total et paiement.
-
-### Autres écrans
-
-- Espace commerçant : signature Sweet Link, onglets de carnet Accueil, Commandes, Catalogue, Horaires (`NavEspace`, onglet actif en rose, `aria-current`, défilement horizontal sur téléphone). L'accueil et le catalogue gardent leurs cartes papier. La file de commandes reste sobre : cartes, pastilles de statut, aucun sticker sur les lignes. Catalogue en lignes compactes (vignette 72 px, prix, statuts, flèches d'ordre de 44 px).
-- Connexion, inscription, mot de passe : signature centrée, fiche papier épinglée au masking tape, croissant au trait.
-- Onboarding : signature et déconnexion en en-tête, étapes inchangées.
-- Erreur et page introuvable (`not-found.tsx`) : fiche papier, sticker, annotation, une seule action.
+- Accueil (`/`) : page de présentation pour les boulangers, photo de comptoir (`public/photos/accueil-comptoir.webp`), trois étapes, atouts, bandeau encre final.
+- Vitrine : sans couverture, bandeau encre avec logo, surtitre et nom en serif ivoire ; avec couverture, photo pleine largeur et logo en chevauchement. Infos pratiques en liste de définitions, horaires repliables, onglets de catégories collants.
+- Fiche produit, panier, confirmation et suivi : mêmes filets et reçus, étapes numérotées par surtitre.
+- Espace commerçant, connexion, inscription, onboarding, erreurs : même vocabulaire, aucune décoration.
+- `/fondations` : page interne de recette visuelle (composants et connexion à la base), non indexée.
 
 ### Thèmes archivés
 
-`THEMES` contient toujours les six thèmes précédents : les configurations enregistrées restent valides. `THEMES_VISIBLES` ne contient que `scrap_cooking`. `configAffichee()` affiche une boutique enregistrée sur un thème archivé avec Scrap Cooking, en gardant ses choix propres (logo, couverture, mode d'affichage, mise en page, descriptions, mise en avant, ordre des catégories), sans écrire en base. Pour réactiver un thème, l'ajouter à `THEMES_VISIBLES`.
+`THEMES` contient toujours les thèmes précédents, Scrap Cooking compris : les configurations enregistrées restent valides. `THEMES_VISIBLES` ne contient que `maison`. `configAffichee()` affiche une boutique enregistrée sur un thème archivé avec Maison, en gardant ses choix propres (logo, couverture, mise en page, descriptions, mise en avant, ordre des catégories) ; le mode « illustrations seules » y devient « hybride », sans écriture en base. Les textures papier, rubans, tampons et stickers décoratifs de Scrap Cooking ont été retirés du code.
 
 ### Illustrations
 
-Les illustrations produits (`public/illustrations/`) ne sont pas modifiées par cette direction : mêmes fichiers, mêmes identifiants, mêmes associations. Seuls leur taille, leur placement et leur support (papier, ruban) changent.
+Les illustrations produits (`public/illustrations/`) sont inchangées : mêmes fichiers, mêmes identifiants, mêmes associations. Elles servent de repli quand un produit n'a pas de photo.

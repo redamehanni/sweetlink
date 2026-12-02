@@ -31,44 +31,31 @@ export default function LayoutCommercant({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-6 px-4 pt-5 pb-10">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-4 pt-4 pb-12 sm:px-6">
+      <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/app"
             aria-label="Sweet Link, accueil de l’espace commerçant"
-            className="inline-flex min-h-11 items-center rounded-button"
+            className="inline-flex min-h-11 items-center"
           >
             <Marque taille="sm" />
           </Link>
-          <form action={deconnecter} className="sm:hidden">
+          <form action={deconnecter}>
             <Button
               type="submit"
               variante="fantome"
               taille="sm"
-              className="px-3 text-heading"
+              className="-mr-3 px-3 text-text-muted"
             >
-              <LogOut aria-hidden className="size-4" />
+              <LogOut aria-hidden className="size-4" strokeWidth={1.75} />
               Se déconnecter
             </Button>
           </form>
         </div>
-        <div className="flex min-w-0 items-center gap-2">
-          <Suspense fallback={<NavEspace />}>
-            <NavigationCommandes />
-          </Suspense>
-          <form action={deconnecter} className="hidden sm:block">
-            <Button
-              type="submit"
-              variante="fantome"
-              taille="sm"
-              className="px-3 text-heading"
-            >
-              <LogOut aria-hidden className="size-4" />
-              Se déconnecter
-            </Button>
-          </form>
-        </div>
+        <Suspense fallback={<NavEspace />}>
+          <NavigationCommandes />
+        </Suspense>
       </header>
       <Suspense fallback={null}>
         <VeilleEspace />

@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ajouterLigne } from "@/features/commande/panier";
 import { usePanier } from "@/features/commande/use-panier";
 import { cn } from "@/lib/cn";
-
-/** Libellé visible dès 420 px ; en dessous, le bouton reste une cible carrée de 44 px. */
-export const CLASSES_BOUTON_CARTE =
-  "w-11 gap-1 px-0 min-[420px]:w-auto min-[420px]:px-3";
+import { CLASSES_BOUTON_CARTE } from "./classes";
 
 export function BoutonAjouter({
   businessId,
@@ -32,12 +29,11 @@ export function BoutonAjouter({
   return (
     <>
       <Button
-        taille="sm"
+        variante="fantome"
         aria-label={`Ajouter ${nom} au panier`}
         className={cn(
           CLASSES_BOUTON_CARTE,
-          ajoute &&
-            "sl-pop bg-[var(--success-soft)] text-[var(--success-fg)] hover:bg-[var(--success-soft)]",
+          ajoute && "sl-pop border-heading bg-heading text-surface hover:bg-heading",
         )}
         onClick={() => {
           modifier((lignes) => ajouterLigne(lignes, produitId, [], 1));
@@ -45,13 +41,10 @@ export function BoutonAjouter({
         }}
       >
         {ajoute ? (
-          <Check aria-hidden className="size-[1.1rem]" strokeWidth={3} />
+          <Check aria-hidden className="size-4" strokeWidth={2} />
         ) : (
-          <Plus aria-hidden className="size-[1.1rem]" strokeWidth={2.6} />
+          <Plus aria-hidden className="size-4" strokeWidth={1.75} />
         )}
-        <span aria-hidden className="hidden min-[420px]:inline">
-          {ajoute ? "Ajouté" : "Ajouter"}
-        </span>
       </Button>
       <span className="sr-only" aria-live="polite">
         {ajoute ? `${nom} ajouté au panier` : ""}

@@ -210,7 +210,7 @@ Spécification détaillée : `docs/PHASE_08_SPEC.md`.
 - **Attribution par ligne** : `order_items.campaign_item_id`, `unit_price_cents` (prix appliqué) et `regular_unit_price_cents` (prix habituel). La remise et le montant via l'offre se calculent sans hypothèse.
 - **Campagne publiée figée** : ce que le client a vu reste vrai.
 - **Absence client** : annulation avec `cancel_reason = 'no_show'`, sans changer la matrice des statuts.
-- **Visuels** : rendu déterministe à partir des données de la campagne publiée et des templates Scrap Cooking (`next/og`), sans IA. Route publique `/[slug]/offre/[offre]/visuel`, lue avec la clé anonyme : la RLS refuse les brouillons et les offres closes (§19).
+- **Visuels** : rendu déterministe à partir des données de la campagne publiée et des templates Maison (`next/og`), sans IA. Route publique `/[slug]/offre/[offre]/visuel`, lue avec la clé anonyme : la RLS refuse les brouillons et les offres closes (§19).
 - **IA (V3)** : produit une proposition de campagne en brouillon ; seules les fonctions de publication et `place_order` appliquent.
 
 ### 6.7 Images

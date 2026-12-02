@@ -69,16 +69,13 @@ export function VitrineSocle() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-bold tracking-wide text-price uppercase">
-          Socle technique
-        </p>
+        <p className="sl-surtitre">Page interne · recette visuelle</p>
         <h1>
           <Marque taille="lg" />
         </h1>
         <p className="max-w-2xl text-text-muted">
-          Cette page vérifie les fondations : couleurs, composants et connexion
-          à la base locale. Ce n’est pas encore la boutique ni l’espace
-          commerçant.
+          Composants de base et connexion à la base de données. Cette page sert
+          à vérifier le rendu ; elle n’est pas visible des clients.
         </p>
       </header>
 
@@ -97,15 +94,15 @@ export function VitrineSocle() {
           {sante.etat === "ok" ? (
             <div className="flex flex-col gap-3">
               <Alert ton="succes">
-                Base locale joignable. Environnement : {sante.environnement}.
+                Base joignable. Environnement : {sante.environnement}.
               </Alert>
               <ul className="grid gap-3 sm:grid-cols-3">
                 {sante.offres.map((offre) => (
                   <li
                     key={offre.code}
-                    className="rounded-card border border-border bg-surface-raised p-3"
+                    className="rounded-card border border-border bg-surface-raised p-4"
                   >
-                    <p className="font-display text-xl">{offre.name}</p>
+                    <p className="font-display text-2xl">{offre.name}</p>
                     <p className="text-price">
                       {euros(offre.monthly_price_cents)} HT / mois
                     </p>
@@ -124,7 +121,7 @@ export function VitrineSocle() {
         <Card>
           <CardTitle>Boutons</CardTitle>
           <CardText className="mt-2">
-            La forme vient du thème. Le texte reste lisible sur le rose.
+            La forme vient du thème. Encre sur ivoire, contraste AA.
           </CardText>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button>Primaire</Button>

@@ -33,7 +33,7 @@ export function PartageOffre({ chemin, titre }: { chemin: string; titre: string 
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="rounded-input border-[1.5px] border-border-soft bg-surface px-3 py-2.5 text-sm break-all text-heading">{lien || chemin}</p>
+      <p className="rounded-input border border-border-soft bg-surface px-3 py-2.5 text-sm break-all text-heading">{lien || chemin}</p>
       <div className="flex flex-wrap gap-2">
         <Button variante="secondaire" taille="sm" onClick={copier}>
           {copie ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}

@@ -20,8 +20,7 @@
     "test:essais": "node --experimental-strip-types scripts/test-essais-paralleles.mts",
     "test:creneaux": "node --experimental-strip-types scripts/test-creneaux-paralleles.mts",
     "test:campagnes": "node --experimental-strip-types scripts/test-campagnes-paralleles.mts",
-    "test:visuels": "node --experimental-strip-types scripts/test-visuels.mts",
-    "textures": "node --experimental-strip-types scripts/textures.mts"
+    "test:visuels": "node --experimental-strip-types scripts/test-visuels.mts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

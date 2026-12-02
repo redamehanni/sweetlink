@@ -30,8 +30,8 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ filtre?: stri
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3">
-        <h1 className="font-display text-4xl text-heading">Commandes</h1>
-        <Link href="/app/commandes/historique" className="min-h-11 text-sm font-bold text-heading underline underline-offset-4">
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Commandes</h1>
+        <Link href="/app/commandes/historique" className="min-h-11 text-sm font-medium text-heading underline underline-offset-4">
           Historique
         </Link>
       </div>

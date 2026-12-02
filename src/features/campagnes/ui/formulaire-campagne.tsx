@@ -32,7 +32,7 @@ export type ValeursCampagne = {
 function ErreurChamp({ id, texte }: { id: string; texte?: string }) {
   if (!texte) return null;
   return (
-    <p id={id} className="text-sm font-bold text-danger-text">
+    <p id={id} className="text-sm font-medium text-danger-text">
       {texte}
     </p>
   );
@@ -107,7 +107,7 @@ export function FormulaireCampagne({
       <input type="hidden" name="articles" value={charge} />
 
       <section className="sl-carte flex flex-col gap-4 p-5">
-        <h2 className="font-display text-2xl text-heading">L’offre</h2>
+        <h2 className="text-[length:var(--text-h2)] text-heading">L’offre</h2>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="campagne-nom">Nom affiché aux clients</Label>
           <Input
@@ -136,7 +136,7 @@ export function FormulaireCampagne({
       </section>
 
       <section className="sl-carte flex flex-col gap-4 p-5" aria-describedby={erreurs.fenetre ? "campagne-fenetre-erreur" : undefined}>
-        <h2 className="font-display text-2xl text-heading">Retrait</h2>
+        <h2 className="text-[length:var(--text-h2)] text-heading">Retrait</h2>
         {intention === "unsold" ? (
           <>
             <p className="text-text-muted">Aujourd’hui, dès la publication.</p>
@@ -205,7 +205,7 @@ export function FormulaireCampagne({
 
       <section className="sl-carte flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-2xl text-heading">Produits</h2>
+          <h2 className="text-[length:var(--text-h2)] text-heading">Produits</h2>
           <div className="flex min-w-40 flex-col gap-1.5">
             <Label htmlFor="campagne-reduction">Réduction proposée</Label>
             <Select
@@ -239,7 +239,7 @@ export function FormulaireCampagne({
                 <li
                   key={produit.id}
                   className={cn(
-                    "rounded-input border-[1.5px] bg-surface-raised",
+                    "rounded-input border bg-surface-raised",
                     article ? "border-heading/50" : "border-border-soft",
                     enErreur && "border-danger",
                   )}
@@ -252,10 +252,10 @@ export function FormulaireCampagne({
                       onChange={() => basculer(produit.id)}
                     />
                     <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                      <span className="font-bold text-heading">{produit.nom}</span>
+                      <span className="font-medium text-heading">{produit.nom}</span>
                       <span className="text-sm text-text-muted">{produit.categorie}</span>
                     </span>
-                    <span className="text-sm font-bold tabular-nums text-text-muted">{formaterPrix(produit.prix)}</span>
+                    <span className="text-sm font-medium tabular-nums text-text-muted">{formaterPrix(produit.prix)}</span>
                   </label>
                   {article ? (
                     <div className="grid grid-cols-1 gap-3 border-t border-border-soft px-3 pt-3 pb-3 min-[400px]:grid-cols-3">

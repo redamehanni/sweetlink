@@ -3,14 +3,10 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 const tons = {
-  erreur: { classes: "border-danger/35 bg-danger-soft text-danger-text", icone: CircleAlert, pastille: "bg-danger text-danger-fg" },
-  avertissement: {
-    classes: "border-warning/45 bg-warning-soft text-warning-fg",
-    icone: TriangleAlert,
-    pastille: "bg-butter text-warning-fg",
-  },
-  information: { classes: "border-info/35 bg-info-soft text-info-fg", icone: Info, pastille: "bg-surface-raised text-info-fg" },
-  succes: { classes: "border-success/40 bg-success-soft text-success-fg", icone: Check, pastille: "bg-sage text-success-fg" },
+  erreur: { classes: "border-danger bg-danger-soft text-danger-text", icone: CircleAlert },
+  avertissement: { classes: "border-warning bg-warning-soft text-warning-fg", icone: TriangleAlert },
+  information: { classes: "border-info bg-info-soft text-info-fg", icone: Info },
+  succes: { classes: "border-success bg-success-soft text-success-fg", icone: Check },
 } as const;
 
 export function Alert({
@@ -19,17 +15,15 @@ export function Alert({
   children,
   ...props
 }: HTMLAttributes<HTMLDivElement> & { ton?: keyof typeof tons }) {
-  const { classes, icone: Icone, pastille } = tons[ton];
+  const { classes, icone: Icone } = tons[ton];
   return (
     <div
       role="alert"
-      className={cn("flex items-start gap-3 rounded-input border-[1.5px] px-4 py-3 text-[0.95rem] leading-snug", classes, className)}
+      className={cn("flex items-start gap-3 rounded-[3px] border-l-2 px-4 py-3 text-[0.95rem] leading-snug", classes, className)}
       {...props}
     >
-      <span aria-hidden className={cn("mt-px grid size-6 shrink-0 place-items-center rounded-full", pastille)}>
-        <Icone className="size-3.5" strokeWidth={2.6} />
-      </span>
-      <div className="min-w-0 flex-1 pt-0.5">{children}</div>
+      <Icone aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

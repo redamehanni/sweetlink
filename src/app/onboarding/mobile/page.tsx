@@ -11,7 +11,7 @@ export default function PageMobile() {
     <>
       <BarreEtapes actuelle={1} />
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl text-heading">Vérifiez votre mobile</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Vérifiez votre mobile</h1>
         <p className="text-text-muted">
           Votre email est confirmé. Il reste à vérifier votre numéro : nous vous envoyons un code à 6 chiffres.
         </p>

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Connexion · Sweet Link" };
 export default function PageConnexion({ searchParams }: PageProps<"/connexion">) {
   return (
     <>
-      <h1 className="font-display text-4xl text-heading">Connexion</h1>
+      <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">Connexion</h1>
       <Suspense fallback={<div className="min-h-96" />}>
         <Formulaire parametres={searchParams} />
       </Suspense>

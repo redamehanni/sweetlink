@@ -1,7 +1,6 @@
-import { Sticker } from "@/components/brand/sticker";
 import { cn } from "@/lib/cn";
 
-/** Signature Sweet Link : nom éditorial et petit cœur aquarelle. */
+/** Signature Sweet Link : nom éditorial, « Link » en italique. */
 export function Marque({
   taille = "md",
   className,
@@ -9,23 +8,10 @@ export function Marque({
   taille?: "sm" | "md" | "lg";
   className?: string;
 }) {
-  const dimensions = {
-    sm: { texte: "text-2xl", coeur: 22 },
-    md: { texte: "text-[1.9rem]", coeur: 26 },
-    lg: { texte: "text-5xl", coeur: 40 },
-  }[taille];
+  const texte = { sm: "text-[1.6rem]", md: "text-[2rem]", lg: "text-6xl" }[taille];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 font-display font-bold italic leading-none text-heading",
-        dimensions.texte,
-        className,
-      )}
-    >
-      <Sticker decoration="coeur" taille={dimensions.coeur} inclinaison={-12} />
-      <span>
-        Sweet <span className="text-rose-encre">Link</span>
-      </span>
+    <span className={cn("inline-flex items-baseline font-display leading-none tracking-[-0.01em] text-heading", texte, className)}>
+      Sweet&nbsp;<em>Link</em>
     </span>
   );
 }

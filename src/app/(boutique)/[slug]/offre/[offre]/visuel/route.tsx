@@ -3,7 +3,7 @@ import { indexerProduits, lireBoutique } from "@/features/boutique/lecture";
 import { lireOffre } from "@/features/boutique/offres";
 import { GabaritStory } from "@/features/visuels/gabarit";
 import { HAUTEUR_VISUEL, LARGEUR_VISUEL, modeleVisuel } from "@/features/visuels/modele";
-import { fondPapier, POLICES_VISUEL, stickerPng } from "@/features/visuels/ressources";
+import { POLICES_VISUEL, stickerPng } from "@/features/visuels/ressources";
 
 function introuvable() {
   return new Response("Visuel indisponible : l’offre n’est pas publiée ou n’est plus ouverte.", {
@@ -53,12 +53,11 @@ export async function GET(request: Request, { params }: RouteContext<"/[slug]/of
     return Response.json(modele, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const [fond, stickers] = await Promise.all([
-    fondPapier(),
-    Promise.all(modele.articles.map(async (article) => [article.sticker, await stickerPng(article.sticker)] as const)),
-  ]);
+  const stickers = await Promise.all(
+    modele.articles.map(async (article) => [article.sticker, await stickerPng(article.sticker)] as const),
+  );
 
-  return new ImageResponse(<GabaritStory modele={modele} images={{ fond, stickers: new Map(stickers) }} />, {
+  return new ImageResponse(<GabaritStory modele={modele} images={{ stickers: new Map(stickers) }} />, {
     width: LARGEUR_VISUEL,
     height: HAUTEUR_VISUEL,
     fonts: [...POLICES_VISUEL],

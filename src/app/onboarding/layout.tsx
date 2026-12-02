@@ -16,17 +16,17 @@ export default function LayoutOnboarding({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 pt-5 pb-10">
-      <header className="flex items-center justify-between gap-4">
+    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-8 px-4 pt-4 pb-12">
+      <header className="flex items-center justify-between gap-4 border-b border-border pb-2">
         <Marque taille="sm" />
         <form action={deconnecter}>
           <Button
             type="submit"
             variante="fantome"
             taille="sm"
-            className="px-3 text-heading"
+            className="-mr-3 px-3 text-text-muted"
           >
-            <LogOut aria-hidden className="size-4" />
+            <LogOut aria-hidden className="size-4" strokeWidth={1.75} />
             Se déconnecter
           </Button>
         </form>

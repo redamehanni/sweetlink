@@ -31,7 +31,7 @@ export function Champ({ nom, libelle, erreur, aide, id, ...props }: Proprietes) 
         </p>
       ) : null}
       {erreur ? (
-        <p id={`${identifiant}-erreur`} className="flex items-start gap-1.5 text-sm font-bold text-danger-text">
+        <p id={`${identifiant}-erreur`} className="flex items-start gap-1.5 text-sm font-medium text-danger-text">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {erreur}
         </p>

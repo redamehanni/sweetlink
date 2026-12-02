@@ -40,11 +40,11 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ intention?: s
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href="/app/campagnes" className="inline-flex min-h-11 items-center text-sm font-bold text-heading">
+      <Link href="/app/campagnes" className="inline-flex min-h-11 items-center text-sm font-medium text-heading">
         ← Offres
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 className="font-display text-4xl text-heading">{libelle}</h1>
+        <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">{libelle}</h1>
         <p className="text-text-muted">{resume}</p>
       </header>
       {!espace.droit ? (

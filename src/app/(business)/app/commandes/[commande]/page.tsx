@@ -58,18 +58,18 @@ async function Contenu({
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/app/commandes" className="min-h-11 text-sm font-bold text-heading">
+      <Link href="/app/commandes" className="min-h-11 text-sm font-medium text-heading">
         ← Commandes
       </Link>
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-4xl text-heading">{commande.order_number}</h1>
+          <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">{commande.order_number}</h1>
           <Badge ton={tonStatut(commande.status)}>
             {commande.status === "cancelled" && commande.cancel_reason
               ? LIBELLES_MOTIF[commande.cancel_reason]
               : LIBELLES_STATUT[commande.status]}
           </Badge>
-          {commande.offre ? <Badge ton="beurre">Via l’offre · {commande.offre.name}</Badge> : null}
+          {commande.offre ? <Badge>Via l’offre · {commande.offre.name}</Badge> : null}
         </div>
         <p className="text-text-muted">Passée {formaterDateHeure(commande.created_at, commande.fuseau)}</p>
       </header>
@@ -80,20 +80,20 @@ async function Contenu({
       ) : null}
 
       <section className="sl-carte flex flex-col gap-2 p-4">
-        <h2 className="font-display text-2xl text-heading">Client</h2>
-        <p className="font-bold">{commande.customer_first_name} {commande.customer_last_name}</p>
+        <h2 className="text-[length:var(--text-h2)] text-heading">Client</h2>
+        <p className="font-medium">{commande.customer_first_name} {commande.customer_last_name}</p>
         <p><a className="underline underline-offset-4" href={`mailto:${commande.customer_email}`}>{commande.customer_email}</a></p>
         <p><a className="underline underline-offset-4" href={`tel:${commande.customer_phone}`}>{commande.customer_phone}</a></p>
         {commande.customer_comment ? <p className="text-text-muted">Commentaire : {commande.customer_comment}</p> : null}
       </section>
 
       <section className="sl-carte flex flex-col gap-3 p-4">
-        <h2 className="font-display text-2xl text-heading">Produits</h2>
+        <h2 className="text-[length:var(--text-h2)] text-heading">Produits</h2>
         <ul className="flex flex-col gap-3">
           {commande.lignes.map((ligne, rang) => (
             <li key={`${ligne.product_name}-${rang}`} className="flex items-start justify-between gap-3">
               <span>
-                <span className="font-bold">{ligne.quantity} × {ligne.product_name}</span>
+                <span className="font-medium">{ligne.quantity} × {ligne.product_name}</span>
                 {libellesOptions(ligne.options).map((option) => (
                   <span key={option} className="block text-sm text-text-muted">{option}</span>
                 ))}
@@ -104,19 +104,19 @@ async function Contenu({
                   ) : null}
                 </span>
               </span>
-              <span className="font-bold tabular-nums">{formaterPrix(ligne.line_total_cents)}</span>
+              <span className="font-medium tabular-nums">{formaterPrix(ligne.line_total_cents)}</span>
             </li>
           ))}
         </ul>
-        <p className="flex justify-between border-t border-border pt-3 text-lg font-bold">
+        <p className="flex justify-between border-t border-border pt-3 text-lg font-medium">
           <span>Total</span>
           <span className="tabular-nums">{formaterPrix(commande.total_cents)}</span>
         </p>
       </section>
 
       <section className="sl-carte flex flex-col gap-2 p-4">
-        <h2 className="font-display text-2xl text-heading">Retrait</h2>
-        <p className="font-bold">
+        <h2 className="text-[length:var(--text-h2)] text-heading">Retrait</h2>
+        <p className="font-medium">
           {commande.pickup_starts_at && commande.pickup_ends_at
             ? libelleRetrait(commande.pickup_starts_at, commande.pickup_ends_at, commande.fuseau)
             : "Créneau non précisé"}
@@ -131,7 +131,7 @@ async function Contenu({
 
       {principales.length > 0 || annulation ? (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl text-heading">Actions</h2>
+          <h2 className="text-[length:var(--text-h2)] text-heading">Actions</h2>
           {principales.map((action) => (
             <form key={action.vers} action={changerStatut}>
               <input type="hidden" name="commande" value={commande.id} />
@@ -150,8 +150,8 @@ async function Contenu({
             <form action={changerStatut} className="sl-carte flex flex-col gap-3 p-4">
               <input type="hidden" name="commande" value={commande.id} />
               <input type="hidden" name="vers" value="cancelled" />
-              <label htmlFor="note" className="text-sm font-bold text-heading">Motif d’annulation (facultatif)</label>
-              <textarea id="note" name="note" maxLength={240} className="min-h-20 rounded-input border-[1.5px] border-border bg-surface-raised p-3 text-base" />
+              <label htmlFor="note" className="text-sm font-medium text-heading">Motif d’annulation (facultatif)</label>
+              <textarea id="note" name="note" maxLength={240} className="min-h-20 rounded-input border border-border bg-surface-raised p-3 text-base" />
               <Button type="submit" variante="danger">{annulation.libelle}</Button>
             </form>
           ) : null}

@@ -46,12 +46,12 @@ async function Contenu({ params, searchParams }: { params: Promise<{ campagne: s
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href="/app/campagnes" className="inline-flex min-h-11 items-center text-sm font-bold text-heading">
+      <Link href="/app/campagnes" className="inline-flex min-h-11 items-center text-sm font-medium text-heading">
         ← Offres
       </Link>
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-4xl text-heading">{campagne.name}</h1>
+          <h1 className="text-[length:var(--text-h1)] leading-[1] text-heading">{campagne.name}</h1>
           <BadgeEtat campagne={campagne} />
         </div>
         {campagne.description ? <p className="max-w-2xl text-text-muted">{campagne.description}</p> : null}
@@ -88,7 +88,7 @@ async function Contenu({ params, searchParams }: { params: Promise<{ campagne: s
             const reste = piecesRestantes(article);
             return (
               <li key={article.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5">
-                <span className="font-bold text-heading">{article.products?.name ?? "Produit retiré"}</span>
+                <span className="font-medium text-heading">{article.products?.name ?? "Produit retiré"}</span>
                 <span className="tabular-nums">
                   <strong className="text-price">{formaterPrix(article.price_cents)}</strong>{" "}
                   <s className="text-sm text-text-muted">{formaterPrix(article.reference_price_cents)}</s>

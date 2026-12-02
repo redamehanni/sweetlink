@@ -4,22 +4,20 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 const variantes = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold tracking-[0.01em] transition-[background-color,box-shadow,translate,color,filter] duration-200 select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none aria-busy:cursor-progress focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium tracking-[0.01em] transition-[background-color,border-color,color,opacity] duration-200 select-none disabled:pointer-events-none disabled:opacity-40 aria-busy:cursor-progress focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
   {
     variants: {
       variante: {
-        primaire:
-          "bg-primary bg-[image:var(--sl-tex-ivoire)] bg-[length:480px] bg-blend-multiply text-primary-fg shadow-[inset_0_-2px_0_color-mix(in_srgb,var(--heading)_16%,transparent),0_2px_0_color-mix(in_srgb,var(--heading)_18%,transparent)] hover:bg-primary-hover active:shadow-[inset_0_1px_2px_color-mix(in_srgb,var(--heading)_22%,transparent)]",
-        secondaire:
-          "border-[1.5px] border-border bg-surface-raised bg-[image:var(--sl-tex-ivoire)] bg-[length:480px] bg-blend-multiply text-heading hover:border-heading/60 hover:bg-bg-muted",
-        doux: "bg-secondary text-secondary-fg hover:brightness-[0.96]",
-        fantome: "bg-transparent text-current hover:bg-[color-mix(in_srgb,currentColor_9%,transparent)]",
-        danger: "bg-danger text-danger-fg hover:brightness-[0.94]",
+        primaire: "bg-primary text-primary-fg hover:bg-primary-hover",
+        secondaire: "border border-heading/80 bg-transparent text-heading hover:bg-heading hover:text-surface",
+        doux: "bg-secondary text-secondary-fg hover:bg-[color-mix(in_srgb,var(--secondary)_80%,var(--heading))]",
+        fantome: "bg-transparent text-current underline-offset-4 hover:underline",
+        danger: "bg-danger text-danger-fg hover:opacity-90",
       },
       taille: {
         sm: "min-h-11 px-4 text-sm",
-        md: "min-h-11 px-5 text-[0.95rem]",
-        lg: "min-h-12 px-6 text-base",
+        md: "min-h-12 px-5 text-[0.95rem]",
+        lg: "min-h-13 px-7 text-base",
         icone: "size-11 p-0 text-lg",
       },
     },
