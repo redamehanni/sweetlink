@@ -1,7 +1,48 @@
 import { describe, expect, it } from "vitest";
 import { bornesJour } from "@/lib/dates";
 import { messageClient, messageCommercant } from "@/features/notifications/messages";
-import { libellesOptions, rechercheSure, transitionAutorisee } from "./statuts";
+import { messageCommande } from "@/features/commande/messages";
+import { absenceDeclarable, libellesOptions, LIBELLES_MOTIF, rechercheSure, transitionAutorisee } from "./statuts";
+
+describe("client absent", () => {
+  const debut = "2026-12-01T08:00:00.000Z";
+  const fin = "2026-12-01T08:30:00.000Z";
+  const t = (iso: string) => new Date(iso).getTime();
+
+  it("se déclare du début du créneau à 48 h après sa fin", () => {
+    expect(absenceDeclarable("confirmed", debut, fin, t("2026-12-01T07:59:59.000Z"))).toBe(false);
+    expect(absenceDeclarable("confirmed", debut, fin, t(debut))).toBe(true);
+    expect(absenceDeclarable("ready", debut, fin, t("2026-12-03T08:30:00.000Z"))).toBe(true);
+    expect(absenceDeclarable("ready", debut, fin, t("2026-12-03T08:30:01.000Z"))).toBe(false);
+  });
+
+  it("ne concerne que les commandes acceptées et pas encore remises", () => {
+    const pendant = t("2026-12-01T09:00:00.000Z");
+    expect(absenceDeclarable("new", debut, fin, pendant)).toBe(false);
+    expect(absenceDeclarable("preparing", debut, fin, pendant)).toBe(true);
+    expect(absenceDeclarable("picked_up", debut, fin, pendant)).toBe(false);
+    expect(absenceDeclarable("cancelled", debut, fin, pendant)).toBe(false);
+    expect(absenceDeclarable("confirmed", null, null, pendant)).toBe(false);
+  });
+
+  it("affiche le motif d'annulation", () => {
+    expect(LIBELLES_MOTIF.no_show).toBe("Client absent");
+  });
+});
+
+describe("messages des offres", () => {
+  it("propose de commander au prix habituel quand l'offre s'arrête", () => {
+    for (const code of ["offre_inactive", "offre_indisponible", "offre_epuisee"]) {
+      expect(messageCommande(code)).toContain("prix habituel");
+    }
+    expect(messageCommande("offre_epuisee", "Croissant")).toContain("« Croissant »");
+  });
+
+  it("explique le refus d'une seconde commande et du créneau hors offre", () => {
+    expect(messageCommande("offre_deja_utilisee")).toContain("déjà en cours");
+    expect(messageCommande("creneau_hors_offre")).toContain("créneau de l’offre");
+  });
+});
 
 describe("transitions commerçant", () => {
   it("suit la matrice existante", () => {

@@ -79,6 +79,30 @@ const ACTIONS: Partial<Record<StatutCommande, ActionStatut[]>> = {
   ],
 };
 
+export type MotifAnnulation = Database["public"]["Enums"]["cancel_reason"];
+
+export const LIBELLES_MOTIF: Record<MotifAnnulation, string> = {
+  merchant: "Annulée par la boutique",
+  no_show: "Client absent",
+  customer: "Annulée par le client",
+  payment_expired: "Paiement non abouti",
+  other: "Annulée",
+};
+
+const DELAI_ABSENCE_MS = 48 * 60 * 60 * 1000;
+
+/** Même fenêtre que public.marquer_absent : du début du créneau à 48 h après sa fin. */
+export function absenceDeclarable(
+  statut: StatutCommande,
+  debut: string | null,
+  fin: string | null,
+  maintenant = Date.now(),
+): boolean {
+  if (!debut || !fin) return false;
+  if (statut !== "confirmed" && statut !== "preparing" && statut !== "ready") return false;
+  return maintenant >= new Date(debut).getTime() && maintenant <= new Date(fin).getTime() + DELAI_ABSENCE_MS;
+}
+
 export function actionsAutorisees(statut: StatutCommande): ActionStatut[] {
   return ACTIONS[statut] ?? [];
 }

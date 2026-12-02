@@ -36,6 +36,12 @@ export const produitSchema = z.object({
     .refine((valeur) => valeur === "" || (/^\d{1,3}$/.test(valeur) && Number(valeur) > 0), {
       message: "Indiquez un nombre entre 1 et 999, ou laissez vide.",
     }),
+  quotaJour: z
+    .string()
+    .trim()
+    .refine((valeur) => valeur === "" || (/^\d{1,4}$/.test(valeur) && Number(valeur) > 0), {
+      message: "Indiquez un nombre entre 1 et 9999, ou laissez vide.",
+    }),
   misEnAvant: z.boolean(),
   confirmerPrix: z.boolean(),
 });

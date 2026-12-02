@@ -196,7 +196,7 @@ export async function creerProduit(_etat: EtatFormulaire, formData: FormData): P
 
 export async function enregistrerProduit(etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
   const acces = await redacteur();
-  const champs = ["nom", "description", "prix", "categorieId", "statut", "illustration", "modeImage", "note", "maxParCommande"];
+  const champs = ["nom", "description", "prix", "categorieId", "statut", "illustration", "modeImage", "note", "maxParCommande", "quotaJour"];
   const reprises = valeursTexte(formData, champs);
   if ("message" in acces) return { statut: "erreur", message: acces.message, valeurs: reprises };
 
@@ -214,6 +214,7 @@ export async function enregistrerProduit(etat: EtatFormulaire, formData: FormDat
     allergenes: formData.getAll("allergenes").map(String),
     note: formData.get("note") ?? "",
     maxParCommande: formData.get("maxParCommande") ?? "",
+    quotaJour: formData.get("quotaJour") ?? "",
     misEnAvant: formData.get("misEnAvant") === "on",
     confirmerPrix: formData.get("confirmerPrix") === "on",
   });
@@ -260,6 +261,28 @@ export async function enregistrerProduit(etat: EtatFormulaire, formData: FormDat
     .eq("id", id)
     .eq("business_id", entreprise.id);
   if (error) return { statut: "erreur", message: messageSql(error), valeurs: reprises };
+
+  const magasin = await supabase
+    .from("stores")
+    .select("id")
+    .eq("business_id", entreprise.id)
+    .eq("is_active", true)
+    .order("position")
+    .limit(1)
+    .maybeSingle();
+  if (magasin.data) {
+    const quota = await supabase.from("product_store_availability").upsert(
+      {
+        product_id: id,
+        store_id: magasin.data.id,
+        business_id: entreprise.id,
+        daily_quota: saisie.data.quotaJour ? Number(saisie.data.quotaJour) : null,
+      },
+      { onConflict: "product_id,store_id" },
+    );
+    if (quota.error) return { statut: "erreur", message: messageSql(quota.error), valeurs: reprises };
+  }
+
   rafraichir(entreprise.id, id);
   return { statut: "succes", message: aRevoir ? "Enregistré. Le prix reste à confirmer." : "Produit enregistré." };
 }

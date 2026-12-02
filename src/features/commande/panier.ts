@@ -108,12 +108,27 @@ export type LigneCalculee = {
   ligne: LignePanier;
   produit: ProduitVitrine | null;
   unitaire: number;
+  /** Prix unitaire hors offre, suppléments compris. */
+  habituel: number;
+  enOffre: boolean;
   total: number;
   resume: string[];
   probleme: string | null;
 };
 
-export function calculerPanier(produits: Map<string, ProduitVitrine>, lignes: LignePanier[]) {
+export type ArticleEnOffre = { prix: number; restant: number | null; maxParCommande: number | null };
+
+/** Prix d’une ligne en offre, comme private.place_order : base remplacée, suppléments gardés, plafonné au prix habituel. */
+export function prixEnOffre(article: ArticleEnOffre, produit: ProduitVitrine, habituel: number): number {
+  const supplements = habituel - produit.prix;
+  return Math.max(0, Math.min(article.prix + supplements, habituel));
+}
+
+export function calculerPanier(
+  produits: Map<string, ProduitVitrine>,
+  lignes: LignePanier[],
+  offre?: Map<string, ArticleEnOffre> | null,
+) {
   const quantitesParProduit = new Map<string, number>();
   for (const ligne of lignes) {
     quantitesParProduit.set(ligne.produitId, (quantitesParProduit.get(ligne.produitId) ?? 0) + ligne.quantite);
@@ -122,20 +137,41 @@ export function calculerPanier(produits: Map<string, ProduitVitrine>, lignes: Li
   const calculees: LigneCalculee[] = lignes.map((ligne) => {
     const produit = produits.get(ligne.produitId) ?? null;
     if (!produit) {
-      return { ligne, produit, unitaire: 0, total: 0, resume: [], probleme: "Ce produit n’est plus proposé." };
+      return {
+        ligne,
+        produit,
+        unitaire: 0,
+        habituel: 0,
+        enOffre: false,
+        total: 0,
+        resume: [],
+        probleme: "Ce produit n’est plus proposé.",
+      };
     }
     const verification = verifierChoix(produit, ligne.options);
     const quantiteTotale = quantitesParProduit.get(ligne.produitId) ?? 0;
+    const article = offre?.get(produit.id) ?? null;
+    const unitaire = article ? prixEnOffre(article, produit, verification.unitaire) : verification.unitaire;
     const probleme =
       verification.probleme ??
       (produit.maxParCommande !== null && quantiteTotale > produit.maxParCommande
         ? `${produit.maxParCommande} au plus par commande.`
+        : null) ??
+      (article?.maxParCommande != null && quantiteTotale > article.maxParCommande
+        ? `${article.maxParCommande} au plus avec l’offre.`
+        : null) ??
+      (article?.restant != null && quantiteTotale > article.restant
+        ? article.restant === 0
+          ? "Plus de pièce au prix de l’offre."
+          : `Plus que ${article.restant} au prix de l’offre.`
         : null);
     return {
       ligne,
       produit,
-      unitaire: verification.unitaire,
-      total: verification.unitaire * ligne.quantite,
+      unitaire,
+      habituel: verification.unitaire,
+      enOffre: article !== null,
+      total: unitaire * ligne.quantite,
       resume: verification.resume,
       probleme,
     };

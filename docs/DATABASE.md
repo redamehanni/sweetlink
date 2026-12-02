@@ -17,7 +17,7 @@ auth.users ─1:1─ profiles
                           │              ├─ orders ─┬─ order_items
                           │              │          ├─ order_status_history
                           │              │          └─ payments
-                          │              ├─ preorder_campaigns ─ preorder_items
+                          │              ├─ campaigns ─ campaign_items
                           │              ├─ storefront_themes (draft | published)
                           │              ├─ subscriptions ─ subscription_plans (global)
                           │              └─ notifications, audit_logs, support_tickets
@@ -180,7 +180,8 @@ subscription_plans (
   limits jsonb,   -- { max_stores, monthly_order_limit (null = illimité) }
   features jsonb  -- { online_payments, pickup_payments, slot_capacity, qr_code, preorders, statistics, per_store_catalog }
 )
--- Valeurs initiales (modifiables dans l'admin) :
+-- Valeurs initiales en base (ancienne hypothèse, sans commission). Le modèle de référence
+-- est désormais 5,99 € HT/mois + 2 % (docs/VISION.md §2) ; alignement en phase 13 :
 --   starter : 0 €,                       max_stores 1, 20 commandes/mois, paiement au retrait, créneaux, QR code
 --   solo    : 990 / 9 900 centimes HT,   max_stores 1, illimité, + paiement en ligne, précommandes, statistiques
 --   multi   : 1 990 / 19 900 centimes HT, max_stores 5, + catalogues par établissement, statistiques globales
@@ -197,21 +198,30 @@ subscriptions (
 invoices (id, business_id, stripe_invoice_id unique, amount_cents, status, hosted_url, pdf_url, issued_at)
 ```
 
-### Précommandes
+### Campagnes (phase 8, remplacent les précommandes)
+
+Moteur unique, `docs/PHASE_08_SPEC.md`. Écriture uniquement par les fonctions `security definer` ; `authenticated` n'a que la lecture.
 
 ```sql
-preorder_campaigns (
-  id, business_id, name, slug, description, illustration_id, cover_path,
-  order_opens_at, order_closes_at, pickup_starts_on date, pickup_ends_on date,
-  deposit_type ('none','percent','fixed'), deposit_value integer,
-  status ('draft','published','archived'),            -- l'ouverture se déduit des dates
-  check (order_closes_at > order_opens_at)
+campaigns (
+  id, business_id, store_id, intent ('unsold','first_buyers','happy_hour'),
+  name (1..80), slug citext unique par business (≤ 60), description (≤ 300), illustration_id, cover_path,
+  starts_at, ends_at,                       -- fenêtre de commande
+  pickup_starts_at, pickup_ends_at,         -- fenêtre de retrait (le créneau doit y tenir)
+  orders_limit null (1..10000), orders_reserved default 0 check (≤ orders_limit),
+  deposit_type, deposit_value,              -- refusé par place_order tant que le paiement en ligne n'existe pas
+  status ('draft','published','archived'), published_at, closed_at
 )
-preorder_campaign_stores (campaign_id, store_id, business_id)
-preorder_items (id, campaign_id, business_id, product_id, price_cents, quantity_limit null,
-                quantity_reserved default 0 check (quantity_reserved <= coalesce(quantity_limit, quantity_reserved)),
-                max_per_order)
+campaign_items (id, campaign_id, business_id, product_id, unique (campaign_id, product_id),
+                price_cents < reference_price_cents, reference_price_cents,
+                quantity_limit null (1..9999), quantity_reserved, max_per_order null)
+orders.campaign_id null, orders.cancel_reason null ('merchant','no_show','customer','payment_expired','other')
+order_items.campaign_item_id null, order_items.regular_unit_price_cents (≥ unit_price_cents)
 ```
+
+- Une campagne publiée est figée (S3) : on la clôture (`closed_at`) puis on en crée une autre.
+- Stock physique (S5) : `product_daily_usage` compte toutes les pièces, en offre ou non, sous `daily_quota`. `quantity_limit` ne plafonne que les pièces vendues au prix de l'offre.
+- Droit modulaire (S8) : `subscription_plans.features.campaigns` ; `false` pour Starter.
 
 ### Apparence
 
@@ -334,5 +344,35 @@ Fonctions encore absentes, prévues par les phases métier : `publish_storefront
 Écarts : `place_order` reçoit `business_id` et `store_id` de la Server Action, qui les relit par le slug ; le client n'en fournit aucun. Le numéro de commande est le préfixe du slug en trois lettres majuscules suivi du compteur (`BOU-0001`). `product_daily_usage` est mis à jour pour chaque ligne, avec ou sans quota.
 
 Les enveloppes publiques de `grant_trial`, `evaluate_trial_application` et `check_rate_limit` ne sont exécutables que par `service_role`. `transition_order_status` et `business_entitlements` sont aussi ouvertes au rôle `authenticated`. Un membre qui appelle la transition est forcé au rôle d'acteur `merchant`.
+
+### Phase 8 — `20261201100000_campagnes.sql`
+
+Renomme `preorder_campaigns` / `preorder_items` en `campaigns` / `campaign_items` (contraintes, index et déclencheurs compris) et supprime `preorder_campaign_stores`.
+
+| Fonction | Droits | Rôle |
+|---|---|---|
+| `private.place_order(payload)` | `service_role` | Champ facultatif `campagne`. Prix de l'offre = `least(prix offre + suppléments, prix habituel)`, recalculé en base. Verrous dans un ordre fixe : idempotence, quota mensuel, téléphone + campagne, créneau, campagne, articles, quotas journaliers |
+| `private.release_order_reservations(order)` | interne | Même ordre : créneau, campagne, articles, quotas journaliers |
+| `private.transition_order_status(…, reason)` | interne | 5e paramètre `reason` (défaut : `merchant` pour le commerçant, `other` sinon). L'enveloppe publique à 4 paramètres est inchangée |
+| `public.marquer_absent(order)` | membre | Annule avec `no_show`, du début du créneau à 48 h après sa fin, depuis `confirmed`, `preparing` ou `ready` |
+| `public.enregistrer_campagne(payload)` | owner, manager | Crée ou remplace un brouillon et ses articles ; slug unique ; refuse une campagne publiée (`campagne_figee`) |
+| `public.publier_campagne(id)` | owner, manager | Boutique publiée, droit `campaigns`, au moins un article, limite obligatoire selon l'intention, prix de référence relus, contrôle `stock_insuffisant` pour un retrait sur un seul jour |
+| `public.cloturer_campagne(id)` / `public.archiver_campagne(id)` | owner, manager | Clôture immédiate ; archivage d'une campagne close ou terminée, suppression d'un brouillon |
+| `private.droit_campagnes(business)` / `private.offre_campagnes(plan)` | `service_role` | Lecture du droit `campaigns` |
+
+Un déclencheur remplit `regular_unit_price_cents` avec le prix appliqué quand il n'est pas fourni, pour les insertions directes (tests, reprises).
+
+Erreurs nommées ajoutées : `offre_inactive`, `offre_indisponible`, `offre_epuisee`, `offre_deja_utilisee`, `creneau_hors_offre`, `campagne_figee`, `campagne_invalide`, `campagne_en_cours`, `stock_insuffisant`, `absence_impossible`.
+
+### Phase 9 — `20261202100000_suivi_campagnes.sql`
+
+Aucune table ni écriture nouvelle. Deux lectures pour l'espace commerçant :
+
+| Fonction | Droits | Rôle |
+|---|---|---|
+| `public.droit_campagnes(business)` | `authenticated` | Vrai si l'appelant est membre et que l'offre comprend les campagnes (essai, Solo, Multi). Faux pour un non-membre |
+| `public.bilans_campagnes(business)` | `authenticated`, `security invoker` | Carte de suivi par campagne (`docs/VISION.md` §3) : commandes et pièces via l'offre, montant commandé, montant retiré (`picked_up`), remise accordée, annulations dont absences. Seules les lignes avec `campaign_item_id` comptent ; les commandes `cancelled` et `refunded` sortent des ventes. La RLS de l'appelant s'applique : un autre commerçant obtient zéro ligne |
+
+Tests : `supabase/tests/database/08_marketing.sql` (un cas par intention, carte de suivi, panier mixte, isolation).
 
 `supabase/seed.sql` ne contient aucune entreprise fictive. Les seules données insérées par les migrations sont les offres, les règles antifraude, les seuils et les slugs réservés.

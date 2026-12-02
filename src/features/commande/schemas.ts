@@ -37,6 +37,10 @@ export const commandeSchema = coordonneesSchema.extend({
       }
     })
     .pipe(panierSchema.min(1, "Votre panier est vide.")),
+  campagne: z
+    .union([z.literal(""), z.uuid()])
+    .default("")
+    .transform((valeur) => valeur || null),
 });
 
 export type Commande = z.infer<typeof commandeSchema>;

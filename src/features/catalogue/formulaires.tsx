@@ -317,6 +317,7 @@ export function FormulaireProduit({
     allergens: string[];
     allergen_note: string | null;
     max_per_order: number | null;
+    quota_jour: number | null;
     is_featured: boolean;
   };
   categories: { id: string; name: string }[];
@@ -476,7 +477,20 @@ export function FormulaireProduit({
           erreur={etat.erreurs?.maxParCommande}
           aide="Laisser vide pour ne pas limiter."
         />
-        <label className="flex min-h-11 items-center gap-2 self-end text-sm">
+        <Champ
+          id="produit-quota"
+          nom="quotaJour"
+          libelle="Quantité maximale par jour"
+          inputMode="numeric"
+          defaultValue={valeur(
+            etat,
+            "quotaJour",
+            produit.quota_jour ? String(produit.quota_jour) : "",
+          )}
+          erreur={etat.erreurs?.quotaJour}
+          aide="Laisser vide pour ne pas limiter. Les pièces vendues en offre comptent dans cette quantité."
+        />
+        <label className="flex min-h-11 items-center gap-2 text-sm">
           <input
             type="checkbox"
             name="misEnAvant"

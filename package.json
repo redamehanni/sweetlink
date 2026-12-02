@@ -19,6 +19,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:essais": "node --experimental-strip-types scripts/test-essais-paralleles.mts",
     "test:creneaux": "node --experimental-strip-types scripts/test-creneaux-paralleles.mts",
+    "test:campagnes": "node --experimental-strip-types scripts/test-campagnes-paralleles.mts",
+    "test:visuels": "node --experimental-strip-types scripts/test-visuels.mts",
     "textures": "node --experimental-strip-types scripts/textures.mts"
   },
   "dependencies": {
@@ -34,6 +36,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.7.1",
     "zod": "^4.6.7"
   },

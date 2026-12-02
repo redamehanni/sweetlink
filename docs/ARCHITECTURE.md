@@ -1,8 +1,8 @@
 # Sweet Link — Architecture
 
 > Document de référence produit/technique. Mis à jour à chaque décision structurante.
-> Dernière révision : Phase 2 (socle technique), 26/11/2026.
-> Le tableau d'audit du §1 est le constat de la phase 1. L'état réel du code est au §11.
+> Dernière révision : 30/11/2026 — nouvelle vision et nouveau modèle économique (`docs/VISION.md`).
+> Le tableau d'audit du §1 est le constat de la phase 1. L'état réel du code est aux §11 à §19, les règles des campagnes au §6.8.
 
 ## 1. Audit de l'existant
 
@@ -62,7 +62,7 @@ src/
     (auth)/                 connexion/, inscription/, mot-de-passe-oublie/, auth/callback/, auth/confirm/
     onboarding/             [step]/  (boutique, catalogue, horaires, activation)
     (business)/app/         page.tsx (vue générale), commandes/, produits/, categories/,
-                            etablissements/, horaires/, precommandes/, statistiques/,
+                            etablissements/, horaires/, campagnes/, statistiques/,
                             personnaliser/ (+ preview/), partager/ (QR), parametres/, abonnement/
     admin/                  commercants/, abonnements/, commandes/, utilisateurs/, plans/, incidents/, support/
     [slug]/                 page.tsx (choix établissement ou catalogue), [store]/, commande/, commande/[token]/,
@@ -120,10 +120,12 @@ Client → Server Action placeOrder
   3. RPC SQL private.place_order(...) — une seule transaction :
        - boutique publiée, établissement actif, mode de paiement autorisé
        - droits de l'offre (quota mensuel Starter, paiement en ligne autorisé…)
-       - prix RECALCULÉS depuis la base (le prix envoyé par le navigateur est ignoré)
+       - campagne éventuelle : publiée, dans sa fenêtre, même établissement (phase 8, §6.8)
+       - prix RECALCULÉS depuis la base (le prix envoyé par le navigateur est ignoré),
+         prix d'offre appliqué ligne par ligne et prix habituel conservé
        - options valides et rattachées au produit
        - créneau valide (grille recalculée, délai minimal, exceptions)
-       - réservation atomique du créneau et des quotas produits
+       - réservation atomique du créneau, des limites de campagne et des quotas produits
        - numéro de commande, items (instantané nom/prix), historique de statut
   4a. Paiement au retrait → statut `new`, notifications en file
   4b. Paiement en ligne   → statut `pending_payment`, Checkout Session sur le compte connecté,
@@ -160,19 +162,28 @@ pending_payment ─(paiement confirmé)→ new ─→ confirmed ─→ preparing
 - Les transitions passent par une fonction SQL qui applique la matrice autorisée et écrit `order_status_history`.
 - Réglage optionnel « accepter automatiquement » : `new → confirmed` sans action du commerçant.
 
-### 6.4 Paiements clients — Stripe Connect
+### 6.4 Paiements clients — Stripe Connect (phase 11, après le pilote)
+
+Le pilote fonctionne avec le paiement au retrait. Connect arrive après, déclenché par un taux d'absences élevé ou la demande des commerçants (`docs/VISION.md` §4).
 
 **Décision : comptes connectés (onboarding hébergé Stripe, tableau de bord Express) + *direct charges*.**
 - Le commerçant est le vendeur. L'argent arrive sur **son** compte Stripe : aucun mélange de fonds, aucune détention par Sweet Link.
 - Remboursements et litiges sont créés sur le compte connecté depuis le dashboard Sweet Link.
-- **Aucune commission Sweet Link** : pas d'`application_fee_amount`. Les frais Stripe sont prélevés sur le compte du commerçant ; le modèle économique repose uniquement sur les abonnements.
+- **Pas d'`application_fee_amount`.** La commission de 2 % existe (D29) mais n'est pas prélevée sur les paiements : elle est facturée par Stripe Billing pour toutes les commandes, quel que soit le mode de paiement (§6.5). Une seule voie évite la double facturation. Les frais Stripe sont prélevés sur le compte du commerçant.
+- Une commande en attente de paiement réserve créneau, quotas et limites de campagne. Son expiration appelle la même libération que l'annulation (`release_order_reservations`, motif `payment_expired`).
 - Paiement en ligne activable uniquement si `charges_enabled = true` sur le compte connecté.
 - Webhooks Connect : `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`, `payment_intent.payment_failed`, `charge.refunded`, `account.updated`.
 - Idempotence : chaque événement est d'abord inséré dans `stripe_events` (PK = id d'événement). Un doublon est ignoré et le traitement est transactionnel.
 - Réconciliation : un cron vérifie les `pending_payment` dont la session Stripe est terminée sans webhook reçu.
 - Le mode test reste la seule configuration tant que le parcours complet n'est pas validé. Un garde-fou `STRIPE_LIVE_ENABLED` bloque le mode live.
 
-### 6.5 Abonnements Sweet Link — Stripe Billing (compte plateforme)
+### 6.5 Abonnements et commission Sweet Link — Stripe Billing (compte plateforme, phase 13)
+
+Modèle de référence : **5,99 € HT/mois + 2 % sur les commandes réalisées via Sweet Link** (D29). Les valeurs encore en base (`subscription_plans` : Solo 990 / Multi 1 990 centimes) sont celles de l'ancienne hypothèse et seront alignées en phase 13.
+
+- Commission : une ligne par commande dans un registre `commission_lines` (unicité sur `order_id`, période, assiette, taux figé, montant, avoir éventuel), agrégée chaque mois sur la facture Billing (usage mesuré ou ligne de facture). Assiette proposée : commandes non annulées dont le créneau est passé, absences déclarées exclues (`docs/VISION.md` §2.2, à valider).
+- Le taux est figé au moment du calcul : un changement de tarif ne modifie jamais une période déjà facturée.
+- Encaissement de la commission : moyen de paiement du commerçant enregistré dans Billing (carte ou prélèvement SEPA). Aucun besoin de Connect.
 
 - **Essai gratuit géré par Sweet Link, pas par Stripe** : 30 jours de Solo sans carte, un seul par SIREN, expiration calculée (aucune dépendance à un cron). Détail complet, migrations entre offres et antifraude : `docs/TRIALS_AND_ANTIFRAUD.md`.
 - Souscription par Stripe Checkout (`mode=subscription`, mensuel ou annuel). Une souscription prise pendant l'essai démarre à la fin de celui-ci (`trial_end`), sans perdre les jours restants.
@@ -188,6 +199,19 @@ pending_payment ─(paiement confirmé)→ new ─→ confirmed ─→ preparing
 - Envoi immédiat via `after()` (Next.js) et relance par `pg_cron` → `/api/cron/notifications` (le cron Vercel Hobby est trop limité).
 - Le canal (`email` | `sms` | `push`) est une colonne. Le SMS n'est qu'une nouvelle implémentation de `NotificationChannel`, hors MVP.
 - Dashboard commandes : Supabase Realtime (soumis à la RLS) avec un rafraîchissement de secours toutes les 30 s. Le son s'active via un bouton « Activer le son », car les navigateurs bloquent l'autoplay. *Wake Lock* proposé pour la tablette du comptoir.
+
+### 6.8 Campagnes (phases 8 à 10, livrées)
+
+Spécification détaillée : `docs/PHASE_08_SPEC.md`.
+
+- **Un seul moteur** : `campaigns` et `campaign_items`, issues des tables `preorder_*` inutilisées. Une intention (`unsold`, `first_buyers`, `happy_hour` ; `seasonal` en V2) ne change que les réglages proposés et les contrôles de publication, jamais le chemin de commande.
+- **Pas de second checkout** : `place_order` reçoit un identifiant de campagne facultatif et applique tout en base (prix, fenêtres, limites, une commande par téléphone et par campagne).
+- **Compteurs atomiques** sur le modèle des créneaux : `orders_reserved` (X prochains acheteurs) et `quantity_reserved` (pièces mises en offre), écrits uniquement par `place_order` et la libération. Ordre fixe des verrous : idempotence, quota mensuel, téléphone, créneau, campagne, articles, quotas journaliers.
+- **Attribution par ligne** : `order_items.campaign_item_id`, `unit_price_cents` (prix appliqué) et `regular_unit_price_cents` (prix habituel). La remise et le montant via l'offre se calculent sans hypothèse.
+- **Campagne publiée figée** : ce que le client a vu reste vrai.
+- **Absence client** : annulation avec `cancel_reason = 'no_show'`, sans changer la matrice des statuts.
+- **Visuels** : rendu déterministe à partir des données de la campagne publiée et des templates Scrap Cooking (`next/og`), sans IA. Route publique `/[slug]/offre/[offre]/visuel`, lue avec la clé anonyme : la RLS refuse les brouillons et les offres closes (§19).
+- **IA (V3)** : produit une proposition de campagne en brouillon ; seules les fonctions de publication et `place_order` appliquent.
 
 ### 6.7 Images
 
@@ -258,7 +282,7 @@ Garde-fous :
 | D1 | Monolithe Next.js, 4 surfaces en route groups | Un seul déploiement, code partagé ; l'admin pourra être isolé sur un sous-domaine plus tard |
 | D2 | URLs par chemin + slugs réservés | Simple pour Instagram ; domaines personnalisés possibles plus tard |
 | D3 | Base partagée + RLS + FK composites | Scalable à des milliers de tenants sans provisioning |
-| D4 | Modèle multi-établissements dès le départ (`store_id` partout) | La phase 8 se résume à l'UI, sans migration de données |
+| D4 | Modèle multi-établissements dès le départ (`store_id` partout) | Le multi-établissements (phase 14) se résume à l'UI, sans migration de données |
 | D5 | Création de commande dans une fonction SQL transactionnelle | Atomicité créneaux/quotas/limites garantie par Postgres |
 | D6 | Créneaux calculés, matérialisés à la réservation | Aucun cron de génération ; un changement d'horaire ne touche que le futur |
 | D7 | Quotas produits **journaliers** par établissement (et non un stock global) | Colle au métier : « 30 croissants réservables par jour » ; la gestion de stock complète reste hors MVP |
@@ -267,7 +291,7 @@ Garde-fous :
 | D10 | Illustrations en SVG statiques référencées par `illustration_id` | Remplaçables fichier par fichier par un illustrateur, utilisables dans les visuels OG/QR |
 | D11 | Montants en centimes (`integer`), devise EUR | Aucune erreur d'arrondi |
 | D12 | Clients finaux sans compte | Parcours minimal ; la page de confirmation est accessible par un jeton non devinable |
-| D13 | Aucune commission sur les ventes | Pas de frais plateforme Stripe ; revenus uniquement par abonnement |
+| D13 | ~~Aucune commission sur les ventes~~ — **remplacée par D29 le 30/11/2026** | — |
 | D14 | Offres pilotées par les données (`subscription_plans.limits/features`) | Tarifs et limites modifiables depuis l'admin sans déploiement |
 | D15 | Essai géré par Sweet Link, expiration calculée | Pas de carte demandée ; impossible de prolonger un essai par une panne de cron |
 | D16 | Un essai par SIREN, garanti par un index unique dans un registre indépendant du compte | Supprimer puis recréer un compte ne redonne jamais d'essai |
@@ -278,11 +302,18 @@ Garde-fous :
 | D21 | Droits `UPDATE` par colonne sur `businesses` et `profiles` | La RLS filtre les lignes, pas les colonnes : sans cela, un propriétaire pouvait modifier son SIREN ou son statut |
 | D22 | Lecture de session derrière `connection()` et dans `<Suspense>` | Compatible avec Cache Components et le pré-rendu partiel : la coque de page reste statique |
 | D23 | Import du catalogue en `security invoker` | La RLS s'applique : un employé ou une autre boutique ne peut pas copier. `avancer_onboarding` reste `security definer`, limitée au propriétaire et à l'étape 4 |
-| D24 | Activation minimale (étape 5) livrée en phase 6, éditeur d'apparence en phase 8 | Une vitrine est joignable dès la phase 6 ; la publication exige horaires et un produit en ligne |
+| D24 | Activation minimale (étape 5) livrée en phase 6, éditeur d'apparence en phase 12 (branding léger) | Une vitrine est joignable dès la phase 6 ; la publication exige horaires et un produit en ligne |
 | D25 | `place_order` appelée par une Server Action avec le rôle service ; le formulaire n'envoie ni prix ni identifiant de boutique | Les prix, la boutique et l'établissement viennent toujours de la base ; limites de débit par IP et par email avant l'appel |
 | D26 | Réservation par `INSERT … ON CONFLICT DO UPDATE … WHERE booked < capacity`, idempotence par verrou consultatif sur la clé | 20 commandes simultanées sur 5 places donnent exactement 5 réservations ; un double clic ne crée qu'une commande |
 | D27 | Notifications écrites en file dans la transaction de commande | La commande ne dépend pas de Brevo ; l'envoi arrive en phase 7 |
 | D28 | Vitrine en `"use cache"` étiquetée par boutique et par adresse, invalidée par `updateTag` dans les actions commerçant | Lecture publique rapide ; une modification est visible au rechargement suivant |
+| D29 | Modèle économique : 5,99 € HT/mois + 2 % sur les commandes réalisées via Sweet Link | Registre de commission par commande (phase 13) ; motif d'annulation et créneau nécessaires à l'assiette ; valeurs de plans à aligner |
+| D30 | Commission facturée par Stripe Billing, jamais par `application_fee_amount` | Fonctionne avec le paiement au retrait ; une seule voie de facturation, pas de double prélèvement quand Connect arrivera |
+| D31 | Pilote en paiement au retrait ; Stripe Connect après le pilote | Absences gérées dès la phase 8 ; libération unique réutilisée par l'expiration des paiements |
+| D32 | Moteur de campagnes unique, issu de `preorder_*` | Pas de tables parallèles ; flash et saisonnier partagent `place_order` et la libération |
+| D33 | Attribution par ligne, prix habituel conservé | Montant via l'offre et remise exacts ; aucun indicateur fondé sur `payment_status` au retrait |
+| D34 | Tests livrés dans chaque phase, CI minimale dès la phase 8, parcours E2E avant le pilote | La phase 21 ne couvre plus que charge, performance, audit externe et passage à l'échelle |
+| D35 | Moteur graphique déterministe ; IA seulement en proposition (V3) | Aucune dépendance externe pour publier une campagne ; les règles restent appliquées en base |
 
 ## 11. État après la phase 2
 
@@ -343,7 +374,7 @@ Le commerçant gère son catalogue. Détail et vérifications dans `docs/PHASE_0
 - Code : `src/features/catalogue` (prix, images, schémas, lecture, actions, formulaires).
 - Une migration : `20261128120000_catalogue.sql`. Bibliothèque de 7 catégories et 24 produits fictifs, import `public.import_catalog_template`, photo principale `public.definir_image_principale`, passage à l'étape 4 `public.avancer_onboarding`.
 - Les écritures passent par la session du commerçant. Le rôle service n'est pas utilisé dans le navigateur.
-- Le mode d'affichage de toute la boutique reste la phase 8. Chaque produit enregistre déjà `image_mode` (`auto`, `illustration`, `photo`) et l'aperçu commerçant utilise le mode hybride.
+- Le mode d'affichage de toute la boutique reste à faire (phase 12 depuis la feuille de route du 30/11/2026). Chaque produit enregistre déjà `image_mode` (`auto`, `illustration`, `photo`) et l'aperçu commerçant utilise le mode hybride.
 - Écart avec l'esquisse : la copie s'appelle `public.import_catalog_template` et copie toute la bibliothèque. `is_customizable` reste sur le modèle ; le commerçant reçoit l'option texte, la table `products` n'a pas cette colonne.
 
 ## 15. État après la phase 6
@@ -365,3 +396,29 @@ Le commerçant suit ses commandes. Détail et vérifications dans `docs/PHASE_07
 - Une migration : `20261130120000_temps_reel_commandes.sql`. Elle publie `orders` dans `supabase_realtime` et passe la table en identité de réplication complète. La RLS n'est pas modifiée.
 - `passerCommande` déclenche l'envoi avec `after()`. L'échec d'un e-mail ne fait pas échouer la commande. Aucun nouveau modèle n'est créé lors d'un changement de statut.
 - Sans `BREVO_API_KEY`, le développement livre dans Mailpit. Hors développement, la ligne reste en échec. `CRON_SECRET` absent : la relance répond 503.
+
+## 17. État après la phase 8
+
+`place_order` applique une offre. Détail dans `docs/PHASE_08_REPORT.md`.
+
+- Une migration : `20261201100000_campagnes.sql`. Les tables `preorder_*` deviennent `campaigns` et `campaign_items`. `place_order` reçoit un champ facultatif `campagne`. Les fonctions commerçant sont `enregistrer_campagne`, `publier_campagne`, `cloturer_campagne`, `archiver_campagne` et `marquer_absent`. Le droit `campaigns` est porté par le plan.
+- Les règles appliquées en base (S3 à S8) sont au §6.8. `authenticated` n'écrit plus directement dans les tables de campagne.
+- Application : messages des refus d'offre, badge « Via l'offre » et bouton « Client absent » sur la fiche commande, quantité maximale par jour sur la fiche produit. La CI arrive avec `.github/workflows/ci.yml`.
+
+## 18. État après la phase 9
+
+Le commerçant crée et suit ses offres, et le client commande au prix de l'offre. Détail dans `docs/PHASE_09_REPORT.md`.
+
+- Routes : `/app/campagnes`, `/app/campagnes/nouvelle`, `/app/campagnes/[campagne]`, `/app/campagnes/[campagne]/modifier`, `/[slug]/offre/[offre]`.
+- Code : `src/features/campagnes` (règles d'intention dans le fuseau de la boutique, lecture, Server Actions, formulaire, carte de suivi) et `src/features/boutique/offres.ts` (lecture publique des offres). `src/features/commande` gagne le prix de l'offre dans le panier, les créneaux limités à la fenêtre de l'offre et la mémoire de l'offre retenue (`use-offre.ts`).
+- Une migration : `20261202100000_suivi_campagnes.sql` (`droit_campagnes`, `bilans_campagnes` en `security invoker`).
+- L'offre retenue dans `localStorage` ne sert qu'à l'affichage. Le panier relit les offres en base, et `place_order` recalcule tout.
+
+## 19. État après la phase 10
+
+Chaque offre publiée a sa story Instagram. Détail dans `docs/PHASE_10_REPORT.md`.
+
+- Route : `GET /[slug]/offre/[offre]/visuel`, PNG 1080 × 1920 par `ImageResponse`. Elle répond 404 dès que la RLS anonyme ne voit plus l'offre ou que l'offre est complète.
+- Code : `src/features/visuels` contient le modèle pur (`modele.ts`), le gabarit Satori (`gabarit.tsx`), ainsi que les polices et les stickers convertis en PNG par `sharp` (`ressources.ts`). La carte « Visuel pour la story » est dans `src/features/campagnes/ui/visuel.tsx`.
+- Le rendu ne dépend ni de l'heure ni de l'ordre de lecture : produits dans l'ordre de la vitrine, limite de commandes plutôt que places restantes, date de référence fixe pour la phrase de retrait.
+- Aucune migration. `sharp` devient une dépendance directe.

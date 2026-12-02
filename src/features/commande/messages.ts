@@ -25,6 +25,17 @@ export function messageCommande(code: string, detail?: string | null): string {
       return detail
         ? `« ${detail} » n’est plus disponible en quantité suffisante ce jour-là. Réduisez la quantité ou changez de jour.`
         : "Un produit n’est plus disponible en quantité suffisante ce jour-là.";
+    case "offre_inactive":
+    case "offre_indisponible":
+      return "Cette offre est terminée. Vous pouvez commander au prix habituel.";
+    case "offre_epuisee":
+      return detail
+        ? `L’offre sur « ${detail} » est épuisée. Vous pouvez commander au prix habituel.`
+        : "Cette offre est épuisée. Vous pouvez commander au prix habituel.";
+    case "offre_deja_utilisee":
+      return "Une commande est déjà en cours avec cette offre pour ce numéro de téléphone.";
+    case "creneau_hors_offre":
+      return "Ce créneau n’est pas couvert par l’offre. Choisissez un créneau de l’offre.";
     case "panier_invalide":
       return "Votre panier n’est pas valable. Rechargez la page.";
     case "trop_de_demandes":

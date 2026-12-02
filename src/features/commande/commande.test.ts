@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProduitVitrine } from "@/features/boutique/types";
 import { plageSchema, reglagesSchema } from "@/features/horaires/schemas";
-import { grouperCreneaux, libelleRetrait } from "./creneaux";
+import { creneauxDansFenetre, grouperCreneaux, libelleRetrait } from "./creneaux";
 import { messageCommande } from "./messages";
 import { ajouterLigne, calculerPanier, changerQuantite, cleLigne, lireStockage, verifierChoix } from "./panier";
 import { commandeSchema } from "./schemas";
@@ -126,6 +126,39 @@ describe("panier", () => {
     expect(panier.lignes[0].probleme).toContain("plus proposé");
   });
 
+  it("applique le prix de l’offre aux seuls produits concernés, suppléments compris (S6)", () => {
+    let lignes = ajouterLigne([], tradition.id, [{ option: CUISSON, valeurs: [BIEN_CUITE] }, { option: GARNITURES, valeurs: [GRAINES] }], 2);
+    lignes = ajouterLigne(lignes, croissant.id, [], 3);
+    const produits = new Map([tradition, croissant].map((produit) => [produit.id, produit]));
+    const offre = new Map([[tradition.id, { prix: 150, restant: null, maxParCommande: null }]]);
+
+    const panier = calculerPanier(produits, lignes, offre);
+    expect(panier.lignes[0]).toMatchObject({ unitaire: 200, habituel: 300, enOffre: true });
+    expect(panier.lignes[1]).toMatchObject({ unitaire: 120, habituel: 120, enOffre: false });
+    expect(panier.total).toBe(2 * 200 + 3 * 120);
+  });
+
+  it("ne dépasse jamais le prix habituel avec l’offre", () => {
+    const lignes = ajouterLigne([], croissant.id, [], 1);
+    const produits = new Map([[croissant.id, croissant]]);
+    const panier = calculerPanier(produits, lignes, new Map([[croissant.id, { prix: 500, restant: null, maxParCommande: null }]]));
+    expect(panier.lignes[0].unitaire).toBe(120);
+  });
+
+  it("prévient quand l’offre est limitée par commande ou presque épuisée", () => {
+    const lignes = ajouterLigne([], croissant.id, [], 3);
+    const produits = new Map([[croissant.id, croissant]]);
+    expect(
+      calculerPanier(produits, lignes, new Map([[croissant.id, { prix: 80, restant: null, maxParCommande: 2 }]])).lignes[0].probleme,
+    ).toBe("2 au plus avec l’offre.");
+    expect(
+      calculerPanier(produits, lignes, new Map([[croissant.id, { prix: 80, restant: 1, maxParCommande: null }]])).lignes[0].probleme,
+    ).toBe("Plus que 1 au prix de l’offre.");
+    expect(
+      calculerPanier(produits, lignes, new Map([[croissant.id, { prix: 80, restant: 0, maxParCommande: null }]])).lignes[0].probleme,
+    ).toBe("Plus de pièce au prix de l’offre.");
+  });
+
   it("retire une ligne à zéro et ignore un stockage corrompu", () => {
     const lignes = ajouterLigne([], croissant.id, [], 1);
     expect(changerQuantite(lignes, lignes[0].cle, 0)).toEqual([]);
@@ -153,6 +186,22 @@ describe("créneaux", () => {
     expect(jours[2].libelle).toBe("Mardi 30 mars");
     expect(jours[0].creneaux.map((creneau) => creneau.heure)).toEqual(["8 h", "8 h 30"]);
     expect(jours[1].creneaux[0].heure).toBe("8 h");
+  });
+
+  it("ne garde que les créneaux contenus dans la fenêtre de l’offre", () => {
+    const jours = grouperCreneaux(
+      [
+        { debut: "2027-03-27T14:30:00.000Z", fin: "2027-03-27T15:00:00.000Z", restant: null },
+        { debut: "2027-03-27T15:00:00.000Z", fin: "2027-03-27T15:30:00.000Z", restant: null },
+        { debut: "2027-03-27T16:30:00.000Z", fin: "2027-03-27T17:00:00.000Z", restant: null },
+        { debut: "2027-03-28T15:00:00.000Z", fin: "2027-03-28T15:30:00.000Z", restant: null },
+      ],
+      "Europe/Paris",
+      new Date("2027-03-27T05:00:00.000Z"),
+    );
+    const filtres = creneauxDansFenetre(jours, "2027-03-27T15:00:00.000Z", "2027-03-27T17:00:00.000Z");
+    expect(filtres.map((jour) => jour.jour)).toEqual(["2027-03-27"]);
+    expect(filtres[0].creneaux.map((creneau) => creneau.debut)).toEqual(["2027-03-27T15:00:00.000Z", "2027-03-27T16:30:00.000Z"]);
   });
 
   it("formule la fenêtre de retrait", () => {
@@ -192,6 +241,14 @@ describe("formulaire de commande", () => {
     expect(commandeSchema.safeParse({ ...base, conditions: "" }).success).toBe(false);
     expect(commandeSchema.safeParse({ ...base, telephone: "123" }).success).toBe(false);
     expect(commandeSchema.safeParse({ ...base, panier: "{" }).success).toBe(false);
+  });
+
+  it("transmet l’offre seulement si son identifiant est valide", () => {
+    const sans = commandeSchema.safeParse(base);
+    expect(sans.success && sans.data.campagne).toBeNull();
+    const avec = commandeSchema.safeParse({ ...base, campagne: "d8111111-1111-4111-8111-111111111111" });
+    expect(avec.success && avec.data.campagne).toBe("d8111111-1111-4111-8111-111111111111");
+    expect(commandeSchema.safeParse({ ...base, campagne: "pas-un-id" }).success).toBe(false);
   });
 
   it("traduit chaque refus de la base en français", () => {

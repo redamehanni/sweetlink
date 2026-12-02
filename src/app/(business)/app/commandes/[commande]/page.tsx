@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formaterPrix } from "@/features/catalogue/prix";
 import { libelleRetrait } from "@/features/commande/creneaux";
-import { changerStatut } from "@/features/commandes/actions";
+import { changerStatut, marquerAbsent } from "@/features/commandes/actions";
 import { lireCommande } from "@/features/commandes/lecture";
 import {
+  absenceDeclarable,
   actionsAutorisees,
+  LIBELLES_MOTIF,
   LIBELLES_ETAT_PAIEMENT,
   LIBELLES_PAIEMENT,
   LIBELLES_STATUT,
@@ -49,6 +51,7 @@ async function Contenu({
   const actions = actionsAutorisees(commande.status);
   const principales = actions.filter((action) => action.variante !== "danger");
   const annulation = actions.find((action) => action.vers === "cancelled");
+  const absence = absenceDeclarable(commande.status, commande.pickup_starts_at, commande.pickup_ends_at);
   const adresse = [commande.magasin?.address_line, [commande.magasin?.postal_code, commande.magasin?.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
@@ -61,11 +64,20 @@ async function Contenu({
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-4xl text-heading">{commande.order_number}</h1>
-          <Badge ton={tonStatut(commande.status)}>{LIBELLES_STATUT[commande.status]}</Badge>
+          <Badge ton={tonStatut(commande.status)}>
+            {commande.status === "cancelled" && commande.cancel_reason
+              ? LIBELLES_MOTIF[commande.cancel_reason]
+              : LIBELLES_STATUT[commande.status]}
+          </Badge>
+          {commande.offre ? <Badge ton="beurre">Via l’offre · {commande.offre.name}</Badge> : null}
         </div>
         <p className="text-text-muted">Passée {formaterDateHeure(commande.created_at, commande.fuseau)}</p>
       </header>
-      {erreur ? <Alert ton="erreur">Cette action n’est plus possible pour cette commande.</Alert> : null}
+      {erreur === "absence" ? (
+        <Alert ton="erreur">L’absence se déclare entre le début du créneau et 48 h après sa fin.</Alert>
+      ) : erreur ? (
+        <Alert ton="erreur">Cette action n’est plus possible pour cette commande.</Alert>
+      ) : null}
 
       <section className="sl-carte flex flex-col gap-2 p-4">
         <h2 className="font-display text-2xl text-heading">Client</h2>
@@ -85,7 +97,12 @@ async function Contenu({
                 {libellesOptions(ligne.options).map((option) => (
                   <span key={option} className="block text-sm text-text-muted">{option}</span>
                 ))}
-                <span className="block text-sm text-text-muted">{formaterPrix(ligne.unit_price_cents)} l’unité</span>
+                <span className="block text-sm text-text-muted">
+                  {formaterPrix(ligne.unit_price_cents)} l’unité
+                  {ligne.campaign_item_id && ligne.regular_unit_price_cents > ligne.unit_price_cents ? (
+                    <> · prix de l’offre, au lieu de <s>{formaterPrix(ligne.regular_unit_price_cents)}</s></>
+                  ) : null}
+                </span>
               </span>
               <span className="font-bold tabular-nums">{formaterPrix(ligne.line_total_cents)}</span>
             </li>
@@ -122,6 +139,13 @@ async function Contenu({
               <Button type="submit" className="w-full">{action.libelle}</Button>
             </form>
           ))}
+          {absence ? (
+            <form action={marquerAbsent} className="flex flex-col gap-1">
+              <input type="hidden" name="commande" value={commande.id} />
+              <Button type="submit" variante="secondaire" className="w-full">Client absent</Button>
+              <p className="text-sm text-text-muted">La commande est annulée et les pièces redeviennent disponibles.</p>
+            </form>
+          ) : null}
           {annulation ? (
             <form action={changerStatut} className="sl-carte flex flex-col gap-3 p-4">
               <input type="hidden" name="commande" value={commande.id} />

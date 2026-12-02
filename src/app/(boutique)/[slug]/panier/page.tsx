@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { indexerProduits, lireBoutique } from "@/features/boutique/lecture";
+import { lireOffresEnCours } from "@/features/boutique/offres";
 import type { Boutique } from "@/features/boutique/types";
 import { Caisse } from "@/features/boutique/ui/caisse";
 import { CadreBoutique } from "@/features/boutique/ui/cadre";
@@ -45,7 +46,10 @@ async function AvecCreneaux({ boutique }: { boutique: Boutique }) {
     return <Alert ton="avertissement">Cette boutique ne prend pas de commande en ligne pour le moment.</Alert>;
   }
 
-  const { data, error } = await creerClientPublic().rpc("creneaux_disponibles", { p_store: boutique.magasin.id });
+  const [{ data, error }, offres] = await Promise.all([
+    creerClientPublic().rpc("creneaux_disponibles", { p_store: boutique.magasin.id }),
+    lireOffresEnCours(boutique.id),
+  ]);
   if (error) throw new Error("Lecture des créneaux impossible");
   const creneaux: Creneau[] = (data ?? []).map((ligne) => ({ debut: ligne.starts_at, fin: ligne.ends_at, restant: ligne.restant }));
 
@@ -57,6 +61,8 @@ async function AvecCreneaux({ boutique }: { boutique: Boutique }) {
       jours={grouperCreneaux(creneaux, boutique.fuseau, new Date())}
       conditions={boutique.conditions}
       nomBoutique={boutique.nom}
+      offres={offres}
+      fuseau={boutique.fuseau}
     />
   );
 }

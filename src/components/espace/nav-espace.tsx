@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Clock, House, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, Clock, House, ShoppingBag, Tag, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -9,6 +9,7 @@ const LIENS: { href: string; libelle: string; icone: LucideIcon }[] = [
   { href: "/app", libelle: "Accueil", icone: House },
   { href: "/app/commandes", libelle: "Commandes", icone: ShoppingBag },
   { href: "/app/catalogue", libelle: "Catalogue", icone: BookOpen },
+  { href: "/app/campagnes", libelle: "Offres", icone: Tag },
   { href: "/app/horaires", libelle: "Horaires", icone: Clock },
 ];
 

@@ -47,3 +47,19 @@ export async function changerStatut(formData: FormData) {
   revalidatePath(`/app/commandes/${data.id}`);
   redirect(`/app/commandes/${data.id}`);
 }
+
+export async function marquerAbsent(formData: FormData) {
+  const contexte = await lireContexte();
+  if (!contexte) redirect("/connexion");
+
+  const commande = z.uuid().safeParse(formData.get("commande"));
+  if (!commande.success) redirect("/app/commandes");
+
+  const resultat = await contexte.supabase.rpc("marquer_absent", { p_order: commande.data });
+  if (resultat.error) redirect(`/app/commandes/${commande.data}?erreur=absence`);
+
+  revalidatePath("/app");
+  revalidatePath("/app/commandes");
+  revalidatePath(`/app/commandes/${commande.data}`);
+  redirect(`/app/commandes/${commande.data}`);
+}

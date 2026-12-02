@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  base-de-donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Clé secrète de TEST publique de Cloudflare Turnstile : elle accepte tout jeton.
+      - name: Secret captcha de test
+        run: echo "SUPABASE_AUTH_CAPTCHA_SECRET=1x0000000000000000000000000000000AA" > supabase/.env
+
+      - name: Supabase local
+        run: npx supabase start
+
+      - name: Migrations sur base vierge et tests pgTAP
+        run: npm run test:db
+
+      - name: Variables locales pour les scripts
+        run: |
+          eval "$(npx supabase status -o env)"
+          {
+            echo "APP_ENV=development"
+            echo "NEXT_PUBLIC_APP_URL=http://localhost:3000"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } > .env.local
+
+      - run: npm run test:isolation
+      - run: npm run test:creneaux
+      - run: npm run test:essais
+      - run: npm run test:campagnes
+
+      - name: Visuels d'offre (serveur Next.js)
+        run: |
+          npm run build
+          npx next start -p 3000 > next.log 2>&1 &
+          for essai in $(seq 1 30); do
+            curl -sf http://localhost:3000/api/sante > /dev/null && break
+            sleep 1
+          done
+          npm run test:visuels || { tail -n 50 next.log; exit 1; }
+
+      - name: Arrêt de Supabase
+        if: always()
+        run: npx supabase stop --no-backup

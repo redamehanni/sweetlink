@@ -15,6 +15,8 @@ type Ligne = {
   product_name: string;
   quantity: number;
   unit_price_cents: number;
+  regular_unit_price_cents: number;
+  campaign_item_id: string | null;
   line_total_cents: number;
   options: unknown;
 };
@@ -39,8 +41,10 @@ export type CommandeDetail = CommandeResume & {
   customer_email: string;
   customer_phone: string;
   customer_comment: string | null;
+  cancel_reason: Database["public"]["Enums"]["cancel_reason"] | null;
   lignes: Ligne[];
   magasin: { name: string; address_line: string | null; postal_code: string | null; city: string | null } | null;
+  offre: { name: string } | null;
 };
 
 export type Synthese = {
@@ -217,9 +221,10 @@ export async function lireCommande(id: string): Promise<(CommandeDetail & { fuse
     .select(`
       id, order_number, status, payment_mode, payment_status,
       customer_first_name, customer_last_name, customer_email, customer_phone, customer_comment,
-      pickup_starts_at, pickup_ends_at, total_cents, created_at,
-      order_items (product_name, quantity, unit_price_cents, line_total_cents, options),
-      stores (name, address_line, postal_code, city)
+      pickup_starts_at, pickup_ends_at, total_cents, created_at, cancel_reason,
+      order_items (product_name, quantity, unit_price_cents, regular_unit_price_cents, campaign_item_id, line_total_cents, options),
+      stores (name, address_line, postal_code, city),
+      campaigns (name)
     `)
     .eq("id", id)
     .eq("business_id", contexte.entreprise.id)
@@ -232,6 +237,7 @@ export async function lireCommande(id: string): Promise<(CommandeDetail & { fuse
     bientot: retraitProche(data.status, data.pickup_starts_at),
     lignes: data.order_items,
     magasin: data.stores,
+    offre: data.campaigns,
     fuseau: contexte.fuseau,
   };
 }

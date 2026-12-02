@@ -9,9 +9,9 @@
 | Essai | 30 jours d'offre **Solo**, sans carte bancaire, **un seul par SIREN** |
 | Fin d'essai | Retour automatique à **Starter**. Boutique, catalogue, commandes, statistiques, lien public et QR code sont conservés. Seules les fonctionnalités payantes sont désactivées. |
 | Starter | Gratuit, 20 commandes/mois, paiement au retrait uniquement, QR code, catalogue préconfiguré, gestion des créneaux |
-| Solo | 9,90 € HT/mois ou 99 € HT/an |
+| Solo | Ancienne hypothèse : 9,90 € HT/mois ou 99 € HT/an. **Remplacée** par 5,99 € HT/mois + 2 % sur les commandes via Sweet Link (`docs/VISION.md` §2) |
 | Multi | 19,90 € HT/mois ou 199 € HT/an, jusqu'à 5 établissements |
-| Commission | Aucune. Les frais Stripe sont supportés par le commerçant (direct charges, `application_fee_amount` absent). |
+| Commission | 2 % sur les commandes réalisées via Sweet Link, facturée par Stripe Billing (pas d'`application_fee_amount`). Assiette et traitement pendant l'essai à valider (`docs/VISION.md` §2.2 et §2.4). Les frais Stripe des paiements en ligne restent à la charge du commerçant. |
 | Données | Jamais de suppression liée à l'essai ou à un changement d'offre |
 
 ## 2. Offres pilotées par les données

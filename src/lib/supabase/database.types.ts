@@ -115,6 +115,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"campaign_items": {
+                  Row: {
+                    "business_id": string,"campaign_id": string,"created_at": string,"id": string,"max_per_order": number | null,"price_cents": number,"product_id": string,"quantity_limit": number | null,"quantity_reserved": number,"reference_price_cents": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"campaign_id": string,"created_at"?: string,"id"?: string,"max_per_order"?: number | null,"price_cents": number,"product_id": string,"quantity_limit"?: number | null,"quantity_reserved"?: number,"reference_price_cents": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"campaign_id"?: string,"created_at"?: string,"id"?: string,"max_per_order"?: number | null,"price_cents"?: number,"product_id"?: string,"quantity_limit"?: number | null,"quantity_reserved"?: number,"reference_price_cents"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_items_campaign_id_business_id_fkey"
+      columns: ["campaign_id","business_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id","business_id"]
+    },{
+      foreignKeyName: "campaign_items_product_id_business_id_fkey"
+      columns: ["product_id","business_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id","business_id"]
+    }
+                  ]
+                },"campaigns": {
+                  Row: {
+                    "business_id": string,"closed_at": string | null,"cover_path": string | null,"created_at": string,"deposit_type": Database["public"]['Enums']["deposit_type"],"deposit_value": number,"description": string,"ends_at": string,"id": string,"illustration_id": string | null,"intent": Database["public"]['Enums']["campaign_intent"],"name": string,"orders_limit": number | null,"orders_reserved": number,"pickup_ends_at": string,"pickup_starts_at": string,"published_at": string | null,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["campaign_status"],"store_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"closed_at"?: string | null,"cover_path"?: string | null,"created_at"?: string,"deposit_type"?: Database["public"]['Enums']["deposit_type"],"deposit_value"?: number,"description"?: string,"ends_at": string,"id"?: string,"illustration_id"?: string | null,"intent": Database["public"]['Enums']["campaign_intent"],"name": string,"orders_limit"?: number | null,"orders_reserved"?: number,"pickup_ends_at": string,"pickup_starts_at": string,"published_at"?: string | null,"slug": string,"starts_at": string,"status"?: Database["public"]['Enums']["campaign_status"],"store_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"closed_at"?: string | null,"cover_path"?: string | null,"created_at"?: string,"deposit_type"?: Database["public"]['Enums']["deposit_type"],"deposit_value"?: number,"description"?: string,"ends_at"?: string,"id"?: string,"illustration_id"?: string | null,"intent"?: Database["public"]['Enums']["campaign_intent"],"name"?: string,"orders_limit"?: number | null,"orders_reserved"?: number,"pickup_ends_at"?: string,"pickup_starts_at"?: string,"published_at"?: string | null,"slug"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["campaign_status"],"store_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaigns_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business_public"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_store_fk"
+      columns: ["store_id","business_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id","business_id"]
+    }
+                  ]
                 },"catalog_template_categories": {
                   Row: {
                     "created_at": string,"illustration_id": string | null,"key": string,"kind": Database["public"]['Enums']["category_kind"],"name": string,"position": number,"updated_at": string
@@ -217,27 +275,27 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "business_id": string,"created_at": string,"id": string,"line_total_cents": number,"options": NonNullable<Json>,"order_id": string,"preorder_item_id": string | null,"product_id": string | null,"product_name": string,"quantity": number,"unit_price_cents": number,"updated_at": string
+                    "business_id": string,"campaign_item_id": string | null,"created_at": string,"id": string,"line_total_cents": number,"options": NonNullable<Json>,"order_id": string,"product_id": string | null,"product_name": string,"quantity": number,"regular_unit_price_cents": number,"unit_price_cents": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"created_at"?: string,"id"?: string,"line_total_cents": number,"options"?: NonNullable<Json>,"order_id": string,"preorder_item_id"?: string | null,"product_id"?: string | null,"product_name": string,"quantity": number,"unit_price_cents": number,"updated_at"?: string
+                    "business_id": string,"campaign_item_id"?: string | null,"created_at"?: string,"id"?: string,"line_total_cents": number,"options"?: NonNullable<Json>,"order_id": string,"product_id"?: string | null,"product_name": string,"quantity": number,"regular_unit_price_cents": number,"unit_price_cents": number,"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"created_at"?: string,"id"?: string,"line_total_cents"?: number,"options"?: NonNullable<Json>,"order_id"?: string,"preorder_item_id"?: string | null,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"unit_price_cents"?: number,"updated_at"?: string
+                    "business_id"?: string,"campaign_item_id"?: string | null,"created_at"?: string,"id"?: string,"line_total_cents"?: number,"options"?: NonNullable<Json>,"order_id"?: string,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"regular_unit_price_cents"?: number,"unit_price_cents"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "order_items_campaign_fk"
+      columns: ["campaign_item_id","business_id"]
+isOneToOne: false
+      referencedRelation: "campaign_items"
+      referencedColumns: ["id","business_id"]
+    },{
       foreignKeyName: "order_items_order_id_business_id_fkey"
       columns: ["order_id","business_id"]
 isOneToOne: false
       referencedRelation: "orders"
-      referencedColumns: ["id","business_id"]
-    },{
-      foreignKeyName: "order_items_preorder_fk"
-      columns: ["preorder_item_id","business_id"]
-isOneToOne: false
-      referencedRelation: "preorder_items"
       referencedColumns: ["id","business_id"]
     },{
       foreignKeyName: "order_items_product_id_business_id_fkey"
@@ -269,28 +327,28 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "anonymized_at": string | null,"business_id": string,"created_at": string,"currency": string,"customer_comment": string | null,"customer_email": string,"customer_first_name": string,"customer_last_name": string,"customer_phone": string,"deposit_cents": number,"expires_at": string | null,"id": string,"idempotency_key": string | null,"order_number": string,"payment_mode": Database["public"]['Enums']["payment_mode"],"payment_status": Database["public"]['Enums']["payment_state"],"pickup_ends_at": string | null,"pickup_slot_id": string | null,"pickup_starts_at": string | null,"preorder_campaign_id": string | null,"public_token": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"subtotal_cents": number,"terms_accepted_at": string | null,"terms_version": string | null,"total_cents": number,"updated_at": string
+                    "anonymized_at": string | null,"business_id": string,"campaign_id": string | null,"cancel_reason": Database["public"]['Enums']["cancel_reason"] | null,"created_at": string,"currency": string,"customer_comment": string | null,"customer_email": string,"customer_first_name": string,"customer_last_name": string,"customer_phone": string,"deposit_cents": number,"expires_at": string | null,"id": string,"idempotency_key": string | null,"order_number": string,"payment_mode": Database["public"]['Enums']["payment_mode"],"payment_status": Database["public"]['Enums']["payment_state"],"pickup_ends_at": string | null,"pickup_slot_id": string | null,"pickup_starts_at": string | null,"public_token": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"subtotal_cents": number,"terms_accepted_at": string | null,"terms_version": string | null,"total_cents": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"business_id": string,"created_at"?: string,"currency"?: string,"customer_comment"?: string | null,"customer_email": string,"customer_first_name": string,"customer_last_name": string,"customer_phone": string,"deposit_cents"?: number,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"order_number": string,"payment_mode": Database["public"]['Enums']["payment_mode"],"payment_status"?: Database["public"]['Enums']["payment_state"],"pickup_ends_at"?: string | null,"pickup_slot_id"?: string | null,"pickup_starts_at"?: string | null,"preorder_campaign_id"?: string | null,"public_token"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id": string,"subtotal_cents": number,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"total_cents": number,"updated_at"?: string
+                    "anonymized_at"?: string | null,"business_id": string,"campaign_id"?: string | null,"cancel_reason"?: Database["public"]['Enums']["cancel_reason"] | null,"created_at"?: string,"currency"?: string,"customer_comment"?: string | null,"customer_email": string,"customer_first_name": string,"customer_last_name": string,"customer_phone": string,"deposit_cents"?: number,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"order_number": string,"payment_mode": Database["public"]['Enums']["payment_mode"],"payment_status"?: Database["public"]['Enums']["payment_state"],"pickup_ends_at"?: string | null,"pickup_slot_id"?: string | null,"pickup_starts_at"?: string | null,"public_token"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id": string,"subtotal_cents": number,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"total_cents": number,"updated_at"?: string
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"business_id"?: string,"created_at"?: string,"currency"?: string,"customer_comment"?: string | null,"customer_email"?: string,"customer_first_name"?: string,"customer_last_name"?: string,"customer_phone"?: string,"deposit_cents"?: number,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"order_number"?: string,"payment_mode"?: Database["public"]['Enums']["payment_mode"],"payment_status"?: Database["public"]['Enums']["payment_state"],"pickup_ends_at"?: string | null,"pickup_slot_id"?: string | null,"pickup_starts_at"?: string | null,"preorder_campaign_id"?: string | null,"public_token"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: string,"subtotal_cents"?: number,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"total_cents"?: number,"updated_at"?: string
+                    "anonymized_at"?: string | null,"business_id"?: string,"campaign_id"?: string | null,"cancel_reason"?: Database["public"]['Enums']["cancel_reason"] | null,"created_at"?: string,"currency"?: string,"customer_comment"?: string | null,"customer_email"?: string,"customer_first_name"?: string,"customer_last_name"?: string,"customer_phone"?: string,"deposit_cents"?: number,"expires_at"?: string | null,"id"?: string,"idempotency_key"?: string | null,"order_number"?: string,"payment_mode"?: Database["public"]['Enums']["payment_mode"],"payment_status"?: Database["public"]['Enums']["payment_state"],"pickup_ends_at"?: string | null,"pickup_slot_id"?: string | null,"pickup_starts_at"?: string | null,"public_token"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: string,"subtotal_cents"?: number,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"total_cents"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "orders_campaign_fk"
+      columns: ["campaign_id","business_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id","business_id"]
+    },{
       foreignKeyName: "orders_pickup_slot_id_store_id_fkey"
       columns: ["pickup_slot_id","store_id"]
 isOneToOne: false
       referencedRelation: "pickup_slots"
       referencedColumns: ["id","store_id"]
-    },{
-      foreignKeyName: "orders_preorder_fk"
-      columns: ["preorder_campaign_id","business_id"]
-isOneToOne: false
-      referencedRelation: "preorder_campaigns"
-      referencedColumns: ["id","business_id"]
     },{
       foreignKeyName: "orders_store_id_business_id_fkey"
       columns: ["store_id","business_id"]
@@ -372,84 +430,6 @@ isOneToOne: false
                   }
                   Relationships: [
                     
-                  ]
-                },"preorder_campaign_stores": {
-                  Row: {
-                    "business_id": string,"campaign_id": string,"created_at": string,"store_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "business_id": string,"campaign_id": string,"created_at"?: string,"store_id": string
-                  }
-                  Update: {
-                    "business_id"?: string,"campaign_id"?: string,"created_at"?: string,"store_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "preorder_campaign_stores_campaign_id_business_id_fkey"
-      columns: ["campaign_id","business_id"]
-isOneToOne: false
-      referencedRelation: "preorder_campaigns"
-      referencedColumns: ["id","business_id"]
-    },{
-      foreignKeyName: "preorder_campaign_stores_store_id_business_id_fkey"
-      columns: ["store_id","business_id"]
-isOneToOne: false
-      referencedRelation: "stores"
-      referencedColumns: ["id","business_id"]
-    }
-                  ]
-                },"preorder_campaigns": {
-                  Row: {
-                    "business_id": string,"cover_path": string | null,"created_at": string,"deposit_type": Database["public"]['Enums']["deposit_type"],"deposit_value": number,"description": string,"id": string,"illustration_id": string | null,"name": string,"order_closes_at": string,"order_opens_at": string,"pickup_ends_on": string,"pickup_starts_on": string,"slug": string,"status": Database["public"]['Enums']["campaign_status"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "business_id": string,"cover_path"?: string | null,"created_at"?: string,"deposit_type"?: Database["public"]['Enums']["deposit_type"],"deposit_value"?: number,"description"?: string,"id"?: string,"illustration_id"?: string | null,"name": string,"order_closes_at": string,"order_opens_at": string,"pickup_ends_on": string,"pickup_starts_on": string,"slug": string,"status"?: Database["public"]['Enums']["campaign_status"],"updated_at"?: string
-                  }
-                  Update: {
-                    "business_id"?: string,"cover_path"?: string | null,"created_at"?: string,"deposit_type"?: Database["public"]['Enums']["deposit_type"],"deposit_value"?: number,"description"?: string,"id"?: string,"illustration_id"?: string | null,"name"?: string,"order_closes_at"?: string,"order_opens_at"?: string,"pickup_ends_on"?: string,"pickup_starts_on"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["campaign_status"],"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "preorder_campaigns_business_id_fkey"
-      columns: ["business_id"]
-isOneToOne: false
-      referencedRelation: "business_public"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "preorder_campaigns_business_id_fkey"
-      columns: ["business_id"]
-isOneToOne: false
-      referencedRelation: "businesses"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"preorder_items": {
-                  Row: {
-                    "business_id": string,"campaign_id": string,"created_at": string,"id": string,"max_per_order": number | null,"price_cents": number,"product_id": string,"quantity_limit": number | null,"quantity_reserved": number,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "business_id": string,"campaign_id": string,"created_at"?: string,"id"?: string,"max_per_order"?: number | null,"price_cents": number,"product_id": string,"quantity_limit"?: number | null,"quantity_reserved"?: number,"updated_at"?: string
-                  }
-                  Update: {
-                    "business_id"?: string,"campaign_id"?: string,"created_at"?: string,"id"?: string,"max_per_order"?: number | null,"price_cents"?: number,"product_id"?: string,"quantity_limit"?: number | null,"quantity_reserved"?: number,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "preorder_items_campaign_id_business_id_fkey"
-      columns: ["campaign_id","business_id"]
-isOneToOne: false
-      referencedRelation: "preorder_campaigns"
-      referencedColumns: ["id","business_id"]
-    },{
-      foreignKeyName: "preorder_items_product_id_business_id_fkey"
-      columns: ["product_id","business_id"]
-isOneToOne: false
-      referencedRelation: "products"
-      referencedColumns: ["id","business_id"]
-    }
                   ]
                 },"product_categories": {
                   Row: {
@@ -861,8 +841,16 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "avancer_onboarding":
+            "archiver_campagne":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"avancer_onboarding":
 { Args: { "p_business": string }; Returns: undefined
+                           },
+"bilans_campagnes":
+{ Args: { "p_business": string }; Returns: {
+              "absences": number,"annulations": number,"campaign_id": string,"commandes": number,"montant_commande_cents": number,"montant_retire_cents": number,"pieces": number,"remise_cents": number
+            }[]
                            },
 "business_entitlements":
 { Args: { "target_business": string }; Returns: {
@@ -871,6 +859,9 @@ isOneToOne: false
                            },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window": string }; Returns: boolean
+                           },
+"cloturer_campagne":
+{ Args: { "p_campaign": string }; Returns: undefined
                            },
 "commande_publique":
 { Args: { "p_token": string }; Returns: Json
@@ -892,6 +883,12 @@ isOneToOne: false
 "definir_image_principale":
 { Args: { "p_image": string }; Returns: undefined
                            },
+"droit_campagnes":
+{ Args: { "p_business": string }; Returns: boolean
+                           },
+"enregistrer_campagne":
+{ Args: { "p": Json }; Returns: string
+                           },
 "evaluate_trial_application":
 { Args: { "p_application": string }; Returns: Database["public"]['Enums']["trial_decision"]
                            },
@@ -911,6 +908,9 @@ isOneToOne: false
 "log_security_event":
 { Args: { "p_business"?: string,"p_device_hmac"?: string,"p_ip_hmac"?: string,"p_metadata"?: Json,"p_type": string,"p_user"?: string }; Returns: undefined
                            },
+"marquer_absent":
+{ Args: { "p_order": string }; Returns: undefined
+                           },
 "my_trial_status":
 { Args: { "target_business": string }; Returns: {
               "decision": Database["public"]['Enums']["trial_decision"],"requested_at": string,"trial_ends_at": string
@@ -928,6 +928,9 @@ isOneToOne: false
                            },
 "publier_boutique":
 { Args: { "p_business": string }; Returns: string
+                           },
+"publier_campagne":
+{ Args: { "p_campaign": string }; Returns: undefined
                            },
 "request_trial":
 { Args: { "p_address_hmac"?: string,"p_ape_code"?: string,"p_business": string,"p_device_hmac"?: string,"p_disposable_email"?: boolean,"p_email_hmac"?: string,"p_ip_hmac"?: string,"p_phone_hmac"?: string,"p_sirene_state": string,"p_user": string }; Returns: {
@@ -948,7 +951,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_type": "merchant"|"customer"|"system"|"stripe"|"admin","allergen": "gluten"|"crustaces"|"oeufs"|"poissons"|"arachides"|"soja"|"lait"|"fruits_a_coque"|"celeri"|"moutarde"|"sesame"|"sulfites"|"lupin"|"mollusques","billing_interval": "month"|"year","business_status": "onboarding"|"published"|"suspended"|"closed","campaign_status": "draft"|"published"|"archived","category_kind": "standard"|"limited_edition"|"special_orders","deposit_type": "none"|"percent"|"fixed","exception_kind": "closed"|"custom_hours","hours_kind": "opening"|"pickup","image_mode": "auto"|"illustration"|"photo","member_role": "owner"|"manager"|"staff","notification_channel": "email"|"sms"|"push","notification_recipient": "customer"|"merchant"|"admin","notification_status": "pending"|"sending"|"sent"|"failed"|"skipped","option_type": "single"|"multiple"|"text","order_status": "pending_payment"|"new"|"confirmed"|"preparing"|"ready"|"picked_up"|"cancelled"|"refunded","payment_kind": "full"|"deposit","payment_mode": "online"|"at_pickup","payment_record_status": "pending"|"succeeded"|"failed"|"cancelled"|"refunded"|"partially_refunded","payment_state": "unpaid"|"pending"|"paid"|"failed"|"refunded"|"partially_refunded","platform_role": "superadmin"|"support"|"fraud_reviewer","product_status": "draft"|"active"|"inactive"|"archived","subscription_source": "trial"|"stripe","subscription_status": "trialing"|"active"|"past_due"|"canceled"|"incomplete"|"unpaid"|"expired","theme_kind": "draft"|"published","ticket_status": "open"|"pending"|"closed","trial_decision": "pending"|"approved"|"extra_verification"|"manual_review"|"refused","trial_status": "active"|"expired"|"converted"|"revoked"
+            "actor_type": "merchant"|"customer"|"system"|"stripe"|"admin","allergen": "gluten"|"crustaces"|"oeufs"|"poissons"|"arachides"|"soja"|"lait"|"fruits_a_coque"|"celeri"|"moutarde"|"sesame"|"sulfites"|"lupin"|"mollusques","billing_interval": "month"|"year","business_status": "onboarding"|"published"|"suspended"|"closed","campaign_intent": "unsold"|"first_buyers"|"happy_hour","campaign_status": "draft"|"published"|"archived","cancel_reason": "merchant"|"no_show"|"customer"|"payment_expired"|"other","category_kind": "standard"|"limited_edition"|"special_orders","deposit_type": "none"|"percent"|"fixed","exception_kind": "closed"|"custom_hours","hours_kind": "opening"|"pickup","image_mode": "auto"|"illustration"|"photo","member_role": "owner"|"manager"|"staff","notification_channel": "email"|"sms"|"push","notification_recipient": "customer"|"merchant"|"admin","notification_status": "pending"|"sending"|"sent"|"failed"|"skipped","option_type": "single"|"multiple"|"text","order_status": "pending_payment"|"new"|"confirmed"|"preparing"|"ready"|"picked_up"|"cancelled"|"refunded","payment_kind": "full"|"deposit","payment_mode": "online"|"at_pickup","payment_record_status": "pending"|"succeeded"|"failed"|"cancelled"|"refunded"|"partially_refunded","payment_state": "unpaid"|"pending"|"paid"|"failed"|"refunded"|"partially_refunded","platform_role": "superadmin"|"support"|"fraud_reviewer","product_status": "draft"|"active"|"inactive"|"archived","subscription_source": "trial"|"stripe","subscription_status": "trialing"|"active"|"past_due"|"canceled"|"incomplete"|"unpaid"|"expired","theme_kind": "draft"|"published","ticket_status": "open"|"pending"|"closed","trial_decision": "pending"|"approved"|"extra_verification"|"manual_review"|"refused","trial_status": "active"|"expired"|"converted"|"revoked"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1068,7 +1071,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "actor_type": ["merchant", "customer", "system", "stripe", "admin"],"allergen": ["gluten", "crustaces", "oeufs", "poissons", "arachides", "soja", "lait", "fruits_a_coque", "celeri", "moutarde", "sesame", "sulfites", "lupin", "mollusques"],"billing_interval": ["month", "year"],"business_status": ["onboarding", "published", "suspended", "closed"],"campaign_status": ["draft", "published", "archived"],"category_kind": ["standard", "limited_edition", "special_orders"],"deposit_type": ["none", "percent", "fixed"],"exception_kind": ["closed", "custom_hours"],"hours_kind": ["opening", "pickup"],"image_mode": ["auto", "illustration", "photo"],"member_role": ["owner", "manager", "staff"],"notification_channel": ["email", "sms", "push"],"notification_recipient": ["customer", "merchant", "admin"],"notification_status": ["pending", "sending", "sent", "failed", "skipped"],"option_type": ["single", "multiple", "text"],"order_status": ["pending_payment", "new", "confirmed", "preparing", "ready", "picked_up", "cancelled", "refunded"],"payment_kind": ["full", "deposit"],"payment_mode": ["online", "at_pickup"],"payment_record_status": ["pending", "succeeded", "failed", "cancelled", "refunded", "partially_refunded"],"payment_state": ["unpaid", "pending", "paid", "failed", "refunded", "partially_refunded"],"platform_role": ["superadmin", "support", "fraud_reviewer"],"product_status": ["draft", "active", "inactive", "archived"],"subscription_source": ["trial", "stripe"],"subscription_status": ["trialing", "active", "past_due", "canceled", "incomplete", "unpaid", "expired"],"theme_kind": ["draft", "published"],"ticket_status": ["open", "pending", "closed"],"trial_decision": ["pending", "approved", "extra_verification", "manual_review", "refused"],"trial_status": ["active", "expired", "converted", "revoked"]
+            "actor_type": ["merchant", "customer", "system", "stripe", "admin"],"allergen": ["gluten", "crustaces", "oeufs", "poissons", "arachides", "soja", "lait", "fruits_a_coque", "celeri", "moutarde", "sesame", "sulfites", "lupin", "mollusques"],"billing_interval": ["month", "year"],"business_status": ["onboarding", "published", "suspended", "closed"],"campaign_intent": ["unsold", "first_buyers", "happy_hour"],"campaign_status": ["draft", "published", "archived"],"cancel_reason": ["merchant", "no_show", "customer", "payment_expired", "other"],"category_kind": ["standard", "limited_edition", "special_orders"],"deposit_type": ["none", "percent", "fixed"],"exception_kind": ["closed", "custom_hours"],"hours_kind": ["opening", "pickup"],"image_mode": ["auto", "illustration", "photo"],"member_role": ["owner", "manager", "staff"],"notification_channel": ["email", "sms", "push"],"notification_recipient": ["customer", "merchant", "admin"],"notification_status": ["pending", "sending", "sent", "failed", "skipped"],"option_type": ["single", "multiple", "text"],"order_status": ["pending_payment", "new", "confirmed", "preparing", "ready", "picked_up", "cancelled", "refunded"],"payment_kind": ["full", "deposit"],"payment_mode": ["online", "at_pickup"],"payment_record_status": ["pending", "succeeded", "failed", "cancelled", "refunded", "partially_refunded"],"payment_state": ["unpaid", "pending", "paid", "failed", "refunded", "partially_refunded"],"platform_role": ["superadmin", "support", "fraud_reviewer"],"product_status": ["draft", "active", "inactive", "archived"],"subscription_source": ["trial", "stripe"],"subscription_status": ["trialing", "active", "past_due", "canceled", "incomplete", "unpaid", "expired"],"theme_kind": ["draft", "published"],"ticket_status": ["open", "pending", "closed"],"trial_decision": ["pending", "approved", "extra_verification", "manual_review", "refused"],"trial_status": ["active", "expired", "converted", "revoked"]
           }
         }
 } as const

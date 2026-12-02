@@ -228,7 +228,7 @@ src/app/fondations/                page interne de recette visuelle (noindex, in
 
 ### Ce qui n'est pas encore branché
 
-- Aucune lecture ni écriture de `storefront_themes` : l'éditeur (phase 8) et la boutique publique (phase 6) le feront avec `lireConfig` et `resolveTheme`.
+- Aucune lecture ni écriture de `storefront_themes` : l'éditeur (phase 12, branding léger) et la boutique publique (phase 6) le feront avec `lireConfig` et `resolveTheme`.
 - Le mode photos n'est vérifié que par les tests unitaires : aucun produit d'exemple n'a de photo, et le stockage d'images arrive en phase 5.
 - `illustration_id` est un `text` en base, sans contrainte. La validation se fait côté application (`trouverIllustration`, qui gère aussi les alias) : un identifiant inconnu retombe sur le sticker de la catégorie, puis sur le croissant.
 

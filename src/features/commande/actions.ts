@@ -29,6 +29,7 @@ export async function passerCommande(_etat: EtatCommande, formData: FormData): P
     email: formData.get("email") ?? "",
     telephone: formData.get("telephone") ?? "",
     commentaire: formData.get("commentaire") ?? "",
+    campagne: formData.get("campagne") ?? "",
   });
   if (!saisie.success) {
     const erreurs = erreursDeChamps(saisie.error);
@@ -72,6 +73,7 @@ export async function passerCommande(_etat: EtatCommande, formData: FormData): P
         quantite: ligne.quantite,
         options: ligne.options,
       })),
+      ...(commande.campagne ? { campagne: commande.campagne } : {}),
     },
   });
 

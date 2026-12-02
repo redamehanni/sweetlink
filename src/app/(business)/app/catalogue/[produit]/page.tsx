@@ -110,6 +110,7 @@ async function Contenu({
               allergens: produit.allergens,
               allergen_note: produit.allergen_note,
               max_per_order: produit.max_per_order,
+              quota_jour: produit.product_store_availability[0]?.daily_quota ?? null,
               is_featured: produit.is_featured,
             }}
             categories={categories.map((item) => ({

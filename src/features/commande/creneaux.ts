@@ -37,6 +37,20 @@ export function grouperCreneaux(creneaux: Creneau[], fuseau: string, maintenant:
   return [...jours.values()];
 }
 
+/** Créneaux contenus dans la fenêtre de retrait d’une offre, comme le vérifie private.place_order. */
+export function creneauxDansFenetre(jours: JourCreneaux[], debut: string, fin: string): JourCreneaux[] {
+  const borneDebut = Date.parse(debut);
+  const borneFin = Date.parse(fin);
+  return jours
+    .map((jour) => ({
+      ...jour,
+      creneaux: jour.creneaux.filter(
+        (creneau) => Date.parse(creneau.debut) >= borneDebut && Date.parse(creneau.fin) <= borneFin,
+      ),
+    }))
+    .filter((jour) => jour.creneaux.length > 0);
+}
+
 export function libelleRetrait(debut: string, fin: string, fuseau: string): string {
   const nom = formaterJour(debut, fuseau);
   return `${nom.charAt(0).toUpperCase() + nom.slice(1)}, entre ${formaterHeure(debut, fuseau)} et ${formaterHeure(fin, fuseau)}`;

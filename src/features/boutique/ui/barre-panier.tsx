@@ -5,24 +5,29 @@ import Link from "next/link";
 import { useMemo } from "react";
 import type { ProduitVitrine } from "@/features/boutique/types";
 import { formaterPrix } from "@/features/catalogue/prix";
-import { calculerPanier } from "@/features/commande/panier";
+import { calculerPanier, type ArticleEnOffre } from "@/features/commande/panier";
+import { useOffre } from "@/features/commande/use-offre";
 import { usePanier } from "@/features/commande/use-panier";
 
 export function BarrePanier({
   businessId,
   slug,
   produits,
+  offre,
 }: {
   businessId: string;
   slug: string;
   produits: ProduitVitrine[];
+  /** Articles de l’offre affichée, pour un total au prix de l’offre. */
+  offre?: Map<string, ArticleEnOffre>;
 }) {
   const { lignes } = usePanier(businessId);
+  const { articles } = useOffre(businessId);
   const index = useMemo(
     () => new Map(produits.map((produit) => [produit.id, produit])),
     [produits],
   );
-  const panier = calculerPanier(index, lignes);
+  const panier = calculerPanier(index, lignes, offre ?? articles);
 
   if (panier.nombre === 0) return null;
 

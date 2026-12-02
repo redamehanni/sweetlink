@@ -5,6 +5,7 @@ import {
   ChevronDown,
   CircleAlert,
   Plus,
+  Tag,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -29,20 +30,32 @@ import { Button } from "@/components/ui/button";
 import { Label, Textarea } from "@/components/ui/input";
 import { Quantite } from "@/components/ui/quantite";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { OffreVitrine } from "@/features/boutique/offres";
 import type { ProduitVitrine } from "@/features/boutique/types";
+import { libelleFenetre } from "@/features/campagnes/affichage";
 import { formaterPrix } from "@/features/catalogue/prix";
 import { passerCommande, type EtatCommande } from "@/features/commande/actions";
-import type { JourCreneaux } from "@/features/commande/creneaux";
+import {
+  creneauxDansFenetre,
+  type JourCreneaux,
+} from "@/features/commande/creneaux";
 import {
   calculerPanier,
   changerQuantite,
   MAX_QUANTITE,
 } from "@/features/commande/panier";
+import { useOffre } from "@/features/commande/use-offre";
 import { usePanier } from "@/features/commande/use-panier";
 import { cn } from "@/lib/cn";
 
 const ETAT_INITIAL: EtatCommande = { statut: "inactif" };
 const CODES_CRENEAU = new Set(["creneau_complet", "creneau_invalide"]);
+const CODES_OFFRE = new Set([
+  "offre_inactive",
+  "offre_indisponible",
+  "offre_epuisee",
+  "offre_deja_utilisee",
+]);
 
 function TitreEtape({
   icone,
@@ -76,6 +89,8 @@ export function Caisse({
   jours,
   conditions,
   nomBoutique,
+  offres,
+  fuseau,
 }: {
   businessId: string;
   slug: string;
@@ -83,27 +98,49 @@ export function Caisse({
   jours: JourCreneaux[];
   conditions: string | null;
   nomBoutique: string;
+  offres: OffreVitrine[];
+  fuseau: string;
 }) {
   const router = useRouter();
   const { lignes, charge, modifier } = usePanier(businessId);
+  const { offreId, oublier } = useOffre(businessId);
+  const offre = offres.find((candidate) => candidate.id === offreId) ?? null;
+  const offreOuverte = offre && offre.placesRestantes !== 0 ? offre : null;
   const index = useMemo(
     () => new Map(produits.map((produit) => [produit.id, produit])),
     [produits],
   );
-  const panier = calculerPanier(index, lignes);
+  const articlesOffre = offreOuverte
+    ? new Map(offreOuverte.articles.map((article) => [article.produitId, article]))
+    : null;
+  const panier = calculerPanier(index, lignes, articlesOffre);
+  const avecOffre = offreOuverte !== null && panier.lignes.some((ligne) => ligne.enOffre);
+  const joursAffiches =
+    avecOffre && offreOuverte
+      ? creneauxDansFenetre(jours, offreOuverte.retraitDebut, offreOuverte.retraitFin)
+      : jours;
   const [etat, envoyer, enCours] = useActionState(passerCommande, ETAT_INITIAL);
   const [cle] = useState(() => crypto.randomUUID());
   const [jourChoisi, setJourChoisi] = useState(jours[0]?.jour ?? "");
   const [creneau, setCreneau] = useState("");
 
-  const jourActif = jours.find((jour) => jour.jour === jourChoisi) ?? jours[0];
-  const creneauEncoreLa = jours.some((jour) =>
+  const jourActif =
+    joursAffiches.find((jour) => jour.jour === jourChoisi) ?? joursAffiches[0];
+  const creneauEncoreLa = joursAffiches.some((jour) =>
     jour.creneaux.some((candidat) => candidat.debut === creneau),
   );
+  const erreurOffre = Boolean(etat.code && CODES_OFFRE.has(etat.code));
 
   useEffect(() => {
-    if (etat.code && CODES_CRENEAU.has(etat.code)) router.refresh();
+    if (etat.code && (CODES_CRENEAU.has(etat.code) || CODES_OFFRE.has(etat.code))) {
+      router.refresh();
+    }
   }, [etat, router]);
+
+  // Offre retenue mais terminée ou clôturée depuis : on l’oublie sans bruit.
+  useEffect(() => {
+    if (charge && offreId && !offre) oublier();
+  }, [charge, offreId, offre, oublier]);
 
   if (!charge) return <Skeleton className="h-96 w-full" />;
 
@@ -129,6 +166,38 @@ export function Caisse({
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="cle" value={cle} />
       <input type="hidden" name="panier" value={JSON.stringify(lignes)} />
+      <input type="hidden" name="campagne" value={avecOffre && offreOuverte ? offreOuverte.id : ""} />
+
+      {offre ? (
+        <section
+          aria-label="Offre"
+          className="sl-carte flex flex-col gap-2 border-[color-mix(in_srgb,var(--sl-butter-cream)_70%,var(--heading))] bg-[color-mix(in_srgb,var(--sl-butter-cream)_45%,var(--surface))] p-4"
+        >
+          <p className="flex items-center gap-2 font-bold text-heading">
+            <Tag aria-hidden className="size-4 shrink-0" />
+            {offre.nom}
+          </p>
+          {!offreOuverte ? (
+            <p className="text-sm text-text">
+              Toutes les places de l’offre sont prises. Vos produits sont au prix habituel.
+            </p>
+          ) : avecOffre ? (
+            <p className="text-sm text-text">
+              Prix de l’offre appliqué. {libelleFenetre({ intent: offre.intention, pickup_starts_at: offre.retraitDebut, pickup_ends_at: offre.retraitFin }, fuseau)}.
+            </p>
+          ) : (
+            <p className="text-sm text-text">
+              Aucun produit de votre panier n’est concerné.{" "}
+              <Link href={`/${slug}/offre/${offre.slug}`} className="font-bold underline underline-offset-4">
+                Voir l’offre
+              </Link>
+            </p>
+          )}
+          <Button variante="fantome" taille="sm" className="self-start px-2 text-heading" onClick={oublier}>
+            {avecOffre ? "Retirer l’offre" : "Fermer"}
+          </Button>
+        </section>
+      ) : null}
 
       <section aria-labelledby="titre-panier" className="flex flex-col gap-2">
         <Ticket className="relative">
@@ -154,7 +223,7 @@ export function Caisse({
           </p>
           <ul className="flex flex-col">
             {panier.lignes.map(
-              ({ ligne, produit, unitaire, total, resume, probleme }) => (
+              ({ ligne, produit, unitaire, habituel, enOffre, total, resume, probleme }) => (
                 <li
                   key={ligne.cle}
                   className="flex flex-col gap-1.5 border-b border-dotted border-[color-mix(in_srgb,var(--sl-chocolat)_35%,transparent)] py-3 last:border-b-0"
@@ -173,6 +242,12 @@ export function Caisse({
                       {!probleme ? (
                         <span className="text-sm tabular-nums">
                           {formaterPrix(unitaire)} l’unité
+                          {enOffre && unitaire < habituel ? (
+                            <>
+                              {" "}
+                              au lieu de <s>{formaterPrix(habituel)}</s>
+                            </>
+                          ) : null}
                         </span>
                       ) : null}
                     </div>
@@ -252,7 +327,14 @@ export function Caisse({
         <TitreEtape icone={<CalendarDays />} id="titre-creneau">
           Créneau de retrait
         </TitreEtape>
-        {jours.length === 0 ? (
+        {joursAffiches.length === 0 && avecOffre ? (
+          <Alert ton="avertissement">
+            <p>Aucun créneau n’est libre pendant l’offre.</p>
+            <Button variante="secondaire" taille="sm" className="mt-2" onClick={oublier}>
+              Commander sans l’offre
+            </Button>
+          </Alert>
+        ) : joursAffiches.length === 0 ? (
           <Alert ton="avertissement">
             Aucun créneau n’est disponible pour le moment. Revenez plus tard ou
             appelez la boutique.
@@ -265,7 +347,7 @@ export function Caisse({
                 role="group"
                 aria-label="Jour de retrait"
               >
-                {jours.map((jour) => {
+                {joursAffiches.map((jour) => {
                   const actif = jour.jour === jourActif?.jour;
                   return (
                     <button
@@ -434,7 +516,16 @@ export function Caisse({
         </label>
       </section>
 
-      {etat.statut === "erreur" && etat.message ? (
+      {etat.statut === "erreur" && etat.message && erreurOffre ? (
+        avecOffre ? (
+          <Alert ton="erreur" aria-live="polite">
+            <p>{etat.message}</p>
+            <Button variante="secondaire" taille="sm" className="mt-2" onClick={oublier}>
+              Commander sans l’offre
+            </Button>
+          </Alert>
+        ) : null
+      ) : etat.statut === "erreur" && etat.message ? (
         <Alert ton="erreur" aria-live="polite">
           {etat.message}
         </Alert>
@@ -450,7 +541,7 @@ export function Caisse({
         <span>{enCours ? "Envoi de la commande…" : "Commander"}</span>
         <span className="tabular-nums">{formaterPrix(panier.total)}</span>
       </Button>
-      {!creneau && jours.length > 0 ? (
+      {!creneau && joursAffiches.length > 0 ? (
         <p className="-mt-3 text-center text-sm text-on-bg-muted">
           Choisissez un créneau pour commander.
         </p>

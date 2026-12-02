@@ -21,6 +21,8 @@ export function ProductCard({
   lien,
   coupDeCoeur = false,
   ruban = false,
+  prixBarreCentimes,
+  mention,
 }: {
   nom: string;
   description?: string;
@@ -34,6 +36,9 @@ export function ProductCard({
   coupDeCoeur?: boolean;
   /** Masking tape sur le coin : réservé à quelques cartes, jamais à toutes. */
   ruban?: boolean;
+  /** Prix habituel barré, sur une offre. */
+  prixBarreCentimes?: number;
+  mention?: string;
 }) {
   return (
     <article
@@ -56,8 +61,17 @@ export function ProductCard({
           )}
         </h4>
         {afficherDescription && description ? <p className="line-clamp-2 text-[0.84rem] leading-snug text-text-muted">{description}</p> : null}
+        {mention ? <p className="text-[0.84rem] font-bold text-heading">{mention}</p> : null}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <p className="text-[1.05rem] leading-none font-extrabold text-price tabular-nums">{formaterPrix(prixCentimes)}</p>
+          <p className="flex flex-col leading-none tabular-nums">
+            <span className="text-[1.05rem] font-extrabold text-price">{formaterPrix(prixCentimes)}</span>
+            {prixBarreCentimes !== undefined && prixBarreCentimes > prixCentimes ? (
+              <s className="mt-1 text-[0.8rem] text-text-muted">
+                <span className="sr-only">au lieu de </span>
+                {formaterPrix(prixBarreCentimes)}
+              </s>
+            ) : null}
+          </p>
           {action ? <div className="relative z-[1]">{action}</div> : null}
         </div>
       </div>

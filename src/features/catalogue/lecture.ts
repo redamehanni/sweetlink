@@ -44,6 +44,7 @@ const SELECTION_PRODUIT = `
   id, name, description, base_price_cents, status, needs_review, template_key,
   illustration_id, image_mode, allergens, allergen_note, max_per_order, is_featured, position, category_id,
   product_images (id, storage_path, alt, is_primary, position),
+  product_store_availability (store_id, daily_quota),
   product_options (
     id, name, option_type, is_required, max_length, min_select, max_select, position,
     product_option_values (id, label, price_delta_cents, is_available, position)

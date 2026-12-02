@@ -176,9 +176,13 @@ async function main() {
     const creneauxCaches = await visiteur.rpc("creneaux_disponibles", { p_store: magasinA });
     exiger(!creneauxCaches.error && (creneauxCaches.data?.length ?? 0) === 0, "Les créneaux d’une boutique non publiée doivent rester cachés");
 
-    console.log("Isolation par l'API : réussie");
+    await verifierCampagnes({ admin, sessionA, visiteur, entrepriseA, entrepriseB, magasinA, magasinB, produitB, commandeB });
+
+    console.log("Isolation par l'API : réussie (campagnes comprises)");
   } finally {
     await admin.from("orders").delete().in("id", [commandeA, commandeB]);
+    await admin.from("campaign_items").delete().in("business_id", [entrepriseA, entrepriseB]);
+    await admin.from("campaigns").delete().in("business_id", [entrepriseA, entrepriseB]);
     await admin.from("products").delete().in("id", [produitA, produitB]);
     await admin.from("product_categories").delete().in("id", [categorieA, categorieB]);
     await admin.from("stores").delete().in("id", [magasinA, magasinB]);
@@ -204,6 +208,93 @@ function commande(id: string, entreprise: string, magasin: string, numero: strin
     subtotal_cents: 120,
     total_cents: 120,
   };
+}
+
+async function verifierCampagnes(contexte: {
+  admin: SupabaseClient;
+  sessionA: SupabaseClient;
+  visiteur: SupabaseClient;
+  entrepriseA: string;
+  entrepriseB: string;
+  magasinA: string;
+  magasinB: string;
+  produitB: string;
+  commandeB: string;
+}) {
+  const { admin, sessionA, visiteur, entrepriseA, entrepriseB, magasinA, magasinB, produitB, commandeB } = contexte;
+  const maintenant = Date.now();
+  const heure = 3600_000;
+  const campagne = (slug: string, statut: "draft" | "published") => ({
+    business_id: entrepriseB,
+    store_id: magasinB,
+    intent: "happy_hour" as const,
+    name: `Offre ${slug}`,
+    slug,
+    status: statut,
+    published_at: statut === "published" ? new Date(maintenant).toISOString() : null,
+    starts_at: new Date(maintenant - heure).toISOString(),
+    ends_at: new Date(maintenant + 24 * heure).toISOString(),
+    pickup_starts_at: new Date(maintenant + heure).toISOString(),
+    pickup_ends_at: new Date(maintenant + 5 * heure).toISOString(),
+  });
+  const campagnes = await admin
+    .from("campaigns")
+    .insert([campagne("publiee", "published"), campagne("brouillon", "draft")])
+    .select("id, slug");
+  exiger(campagnes.data?.length === 2, `campagnes : ${campagnes.error?.message}`);
+  const publiee = campagnes.data.find((c) => c.slug === "publiee")!.id;
+  const brouillon = campagnes.data.find((c) => c.slug === "brouillon")!.id;
+  await exigerOk(
+    await admin.from("campaign_items").insert({
+      campaign_id: publiee,
+      business_id: entrepriseB,
+      product_id: produitB,
+      price_cents: 100,
+      reference_price_cents: 130,
+    }),
+    "articles d'offre",
+  );
+
+  const lues = await sessionA.from("campaigns").select("id").eq("business_id", entrepriseB);
+  exiger(!lues.error && lues.data.length === 0, "A ne doit pas lire les campagnes de B");
+  const articlesLus = await sessionA.from("campaign_items").select("id").eq("business_id", entrepriseB);
+  exiger(!articlesLus.error && articlesLus.data.length === 0, "A ne doit pas lire les articles d'offre de B");
+
+  const insertion = await sessionA.from("campaigns").insert({ ...campagne("directe", "draft"), business_id: entrepriseA, store_id: magasinA });
+  exiger(insertion.error, "Un commerçant n'écrit pas directement dans la table des campagnes");
+  const compteur = await sessionA.from("campaigns").update({ orders_reserved: 0 }).eq("id", publiee);
+  exiger(compteur.error, "Un commerçant ne modifie pas les compteurs d'une offre");
+
+  const enregistrement = await sessionA.rpc("enregistrer_campagne", {
+    p: { business_id: entrepriseB, store_id: magasinB, intent: "happy_hour", nom: "Volée", articles: [] },
+  });
+  exiger(enregistrement.error, "A ne doit pas créer de campagne pour B");
+  for (const fonction of ["publier_campagne", "cloturer_campagne", "archiver_campagne"] as const) {
+    const appel = await sessionA.rpc(fonction, { p_campaign: fonction === "cloturer_campagne" ? publiee : brouillon });
+    exiger(appel.error, `A ne doit pas appeler ${fonction} sur une campagne de B`);
+  }
+  const absence = await sessionA.rpc("marquer_absent", { p_order: commandeB });
+  exiger(absence.error, "A ne doit pas déclarer absent un client de B");
+  const bilans = await sessionA.rpc("bilans_campagnes", { p_business: entrepriseB });
+  exiger(!bilans.error && bilans.data.length === 0, "A ne doit pas lire la carte de suivi de B");
+  const droit = await sessionA.rpc("droit_campagnes", { p_business: entrepriseB });
+  exiger(!droit.error && droit.data === false, "A ne doit pas lire le droit aux offres de B");
+  const bilansVisiteur = await visiteur.rpc("bilans_campagnes", { p_business: entrepriseB });
+  exiger(bilansVisiteur.error, "Un visiteur ne lit pas la carte de suivi");
+
+  const etat = await admin.from("campaigns").select("id, status, closed_at").eq("business_id", entrepriseB).order("slug");
+  exiger(
+    etat.data?.length === 2 && etat.data.every((c) => c.closed_at === null) && etat.data.some((c) => c.status === "draft"),
+    "Les campagnes de B n'ont pas bougé",
+  );
+
+  const vitrine = await visiteur.from("campaigns").select("id").eq("business_id", entrepriseB);
+  exiger(!vitrine.error, vitrine.error?.message ?? "lecture publique des campagnes");
+  exiger(vitrine.data.length === 1 && vitrine.data[0].id === publiee, "Un visiteur voit l'offre publiée, jamais le brouillon");
+  const articlesPublics = await visiteur.from("campaign_items").select("id, price_cents").eq("campaign_id", publiee);
+  exiger(articlesPublics.data?.length === 1, "Un visiteur lit les articles de l'offre publiée");
+  const creationVisiteur = await visiteur.rpc("enregistrer_campagne", { p: { business_id: entrepriseB } });
+  exiger(creationVisiteur.error, "Un visiteur ne crée pas de campagne");
 }
 
 async function verifierLecture(session: SupabaseClient, entreprise: string, nom: string) {
