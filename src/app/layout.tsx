@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#fce0c5",
+  themeColor: "#feece4",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

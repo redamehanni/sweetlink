@@ -264,7 +264,7 @@ Tons dérivés : `--sl-chocolat-profond` #4A3229 (titres, texte sur rose), `--sl
 
 ### Fond de page
 
-`public/textures/fond-aquarelle.webp` (682 × 1024, 42 Ko) : papier aquarelle pêche avec taches rose et orangé en haut à droite et en bas à gauche, fourni par la direction artistique. Posé une seule fois sur `body::before` en couche fixe (`100lvh`, `cover`), jamais répété : pas de jointure. Au-delà du format 4:3 (ordinateur), l'image est étirée à la fenêtre pour garder les deux taches visibles. La couleur de secours et `themeColor` valent #FCE0C5, sa teinte moyenne. Contraste du texte sur ce papier : chocolat 6,68, texte secondaire 5,45.
+`public/textures/fond-aquarelle.webp` (1024 × 1024) : terrazzo crème à éclats rose, caramel et chocolat. Posé une seule fois sur `body::before` en couche fixe (`100lvh`, `cover`), jamais répété ni étiré. La couleur de secours et `themeColor` valent #FEECE4, sa teinte moyenne.
 
 ### Matières (`public/textures/`, générées par `npm run textures`)
 

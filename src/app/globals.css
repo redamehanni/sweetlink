@@ -203,14 +203,14 @@
   }
 
   body {
-    background-color: #fce0c5;
+    background-color: #feece4;
     color: var(--text);
     font-family: var(--theme-font-body, var(--font-nunito), "Segoe UI", sans-serif);
     font-size: var(--text-body);
     line-height: 1.55;
   }
 
-  /* Fond aquarelle posé une seule fois, sans répétition. Couche fixe plutôt que
+  /* Terrazzo posé une seule fois, sans répétition. Couche fixe plutôt que
      background-attachment: fixed, ignoré par Safari iOS et le navigateur d'Instagram.
      100lvh évite que l'image se redimensionne quand la barre du navigateur se replie. */
   body::before {
@@ -223,12 +223,6 @@
     height: 100lvh;
     background: var(--sl-fond) center / cover no-repeat;
     pointer-events: none;
-  }
-
-  @media (min-aspect-ratio: 4/3) {
-    body::before {
-      background-size: 100% 100%;
-    }
   }
 
   h1,

@@ -269,7 +269,7 @@ export function Vitrine({ boutique }: { boutique: Boutique }) {
                 icone: iconeCategorie(categorie),
               }))}
               active={boutique.categories[0].id}
-              className="sticky top-0 z-10 -mb-2 bg-[#fce0c5]/80 pt-1 shadow-[0_8px_10px_-10px_rgb(74_50_41/0.35)] backdrop-blur-md"
+              className="sticky top-0 z-10 -mb-2 bg-[#feece4]/80 pt-1 shadow-[0_8px_10px_-10px_rgb(74_50_41/0.35)] backdrop-blur-md"
             />
           ) : null}
           {boutique.categories.map((categorie) => {
