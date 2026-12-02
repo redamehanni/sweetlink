@@ -14,7 +14,7 @@ export default function LayoutAcces({ children }: LayoutProps<"/">) {
         aria-label="Sweet Link, accueil"
         className="inline-flex min-h-11 items-center self-center"
       >
-        <Marque />
+        <Marque version="principal" className="h-16" />
       </Link>
       <div className="flex flex-col gap-6">{children}</div>
     </main>

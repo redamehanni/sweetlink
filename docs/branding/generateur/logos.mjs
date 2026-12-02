@@ -1,19 +1,22 @@
 import opentype from "opentype.js";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
+/** Palette Maison. Les noms d'origine restent ceux du ruban (face, envers, reflet). */
 export const C = {
-  creme: "#FFF3E5",
-  framboise: "#D77F91",
-  framboiseOmbre: "#B8636F",
-  framboiseLumiere: "#F2D3D6",
-  chocolat: "#49332F",
-  rose: "#EBC3C5",
-  caramel: "#C68F61",
+  creme: "#F6F1EA",
+  framboise: "#6E2433",
+  framboiseOmbre: "#4F1823",
+  framboiseLumiere: "#F6F1EA",
+  chocolat: "#2A1C16",
+  rose: "#DDD2C4",
+  caramel: "#6E2433",
+  encreDouce: "#6B5A4F",
 };
 
 const police = (f) => opentype.parse(readFileSync(new URL(`./polices/${f}`, import.meta.url)).buffer);
-export const fraunces = police("fraunces-800.ttf");
-export const dmSans = police("dmsans-600.ttf");
+export const serif = police("instrumentserif-400.ttf");
+export const serifItalique = police("instrumentserif-400-italic.ttf");
+export const sans = police("instrumentsans-600.ttf");
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -36,9 +39,9 @@ function versD(commandes, dx = 0, dy = 0) {
     .join("");
 }
 
-export function texte(chaine, taille, { police = fraunces, espacement = -0.01 } = {}) {
+export function texte(chaine, taille, { police = serif, espacement = -0.01 } = {}) {
   const echelle = taille / police.unitsPerEm;
-  const glyphes = police.stringToGlyphs(chaine);
+  const glyphes = [...chaine].map((c) => police.charToGlyph(c));
   let x = 0;
   let d = "";
   let x1 = Infinity;
@@ -63,7 +66,7 @@ export function texte(chaine, taille, { police = fraunces, espacement = -0.01 } 
 }
 
 /** Texte posé sur un arc (bas du cercle), lettres debout, lisible de gauche à droite. */
-export function texteEnArc(chaine, taille, rayon, cx, cy, { police = dmSans, approche = 0.16 } = {}) {
+export function texteEnArc(chaine, taille, rayon, cx, cy, { police = sans, approche = 0.16 } = {}) {
   const echelle = taille / police.unitsPerEm;
   const glyphes = [...chaine].map((c) => police.charToGlyph(c));
   const avances = glyphes.map((g) => g.advanceWidth * echelle + taille * approche);
@@ -135,7 +138,7 @@ export function ruban(points, {
   revers = () => false,
   coupeDebut = false,
   coupeFin = false,
-  reflet = true,
+  reflet = false,
 }) {
   const p = echantillonner(points);
   const n = p.length;

@@ -36,7 +36,7 @@ export default function PageAccueil() {
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pt-3 sm:px-6">
         <Link href="/" aria-label="Sweet Link, accueil" className="inline-flex min-h-11 items-center">
-          <Marque taille="sm" />
+          <Marque className="-ml-1 h-11" />
         </Link>
         <Link
           href="/connexion"
@@ -121,19 +121,22 @@ export default function PageAccueil() {
         </section>
 
         <section className="bg-encre text-ivoire">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 sm:py-24">
-            <h2 className="max-w-3xl text-[length:var(--text-h1)] leading-[1.02] text-ivoire">
-              Votre boutique en ligne, à votre nom, dès cette semaine.
-            </h2>
-            <Button asChild taille="lg" className="bg-ivoire text-encre hover:bg-lin">
-              <Link href="/inscription">Ouvrir ma boutique</Link>
-            </Button>
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-16 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-24">
+            <div className="flex flex-col items-start gap-6">
+              <h2 className="max-w-3xl text-[length:var(--text-h1)] leading-[1.02] text-ivoire">
+                Votre boutique en ligne, à votre nom, dès cette semaine.
+              </h2>
+              <Button asChild taille="lg" className="bg-ivoire text-encre hover:bg-lin">
+                <Link href="/inscription">Ouvrir ma boutique</Link>
+              </Button>
+            </div>
+            <Marque version="macaron" alt="" className="h-32 self-start sm:h-48 sm:self-center" />
           </div>
         </section>
       </main>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-3 px-4 py-8 text-sm text-text-muted sm:px-6">
-        <Marque taille="sm" className="text-[1.3rem]" />
+        <Marque className="h-8" />
         <span>La commande en ligne des boulangeries de quartier.</span>
       </footer>
     </div>

@@ -18,7 +18,7 @@ export default function LayoutOnboarding({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-8 px-4 pt-4 pb-12">
       <header className="flex items-center justify-between gap-4 border-b border-border pb-2">
-        <Marque taille="sm" />
+        <Marque className="-ml-1 h-10" />
         <form action={deconnecter}>
           <Button
             type="submit"

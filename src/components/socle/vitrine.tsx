@@ -71,7 +71,7 @@ export function VitrineSocle() {
       <header className="flex flex-col gap-3">
         <p className="sl-surtitre">Page interne · recette visuelle</p>
         <h1>
-          <Marque taille="lg" />
+          <Marque version="principal" className="h-24" />
         </h1>
         <p className="max-w-2xl text-text-muted">
           Composants de base et connexion à la base de données. Cette page sert

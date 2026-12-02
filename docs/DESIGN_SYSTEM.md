@@ -270,6 +270,10 @@ Les vignettes d'illustration reposent sur un fond pierre clair (#F1EBE3) en `mix
 | Onglets (vitrine, espace commerçant) | texte seul, filet bordeaux sous l'onglet actif (`aria-current`) |
 | Carte produit | filet, visuel carré, nom et prix en sans 0,95 rem, bouton rond de 44 px cerclé |
 
+### Logos
+
+Les logos de `public/branding/logos/` sont dessinés à la direction Maison : Instrument Serif, ruban bordeaux en aplat, encre chocolat. `Marque` les affiche (horizontal dans les en-têtes, principal sur l’authentification, macaron sur l’accueil) ; favicon et icône d’application en dérivent. Détails et régénération dans `public/branding/logos/README.md`.
+
 ### Écrans
 
 - Accueil (`/`) : page de présentation pour les boulangers, photo de comptoir (`public/photos/accueil-comptoir.webp`), trois étapes, atouts, bandeau encre final.

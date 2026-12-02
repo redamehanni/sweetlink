@@ -39,7 +39,7 @@ export default function LayoutCommercant({
             aria-label="Sweet Link, accueil de l’espace commerçant"
             className="inline-flex min-h-11 items-center"
           >
-            <Marque taille="sm" />
+            <Marque className="-ml-1 h-10" />
           </Link>
           <form action={deconnecter}>
             <Button

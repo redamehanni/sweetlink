@@ -93,9 +93,9 @@ export function CadreBoutique({
         <main className="flex flex-1 flex-col gap-6">{children}</main>
         <footer className="mt-10 flex flex-col items-center gap-2 border-t border-border pt-6 text-center text-[0.8rem] text-on-bg-muted">
           <span>Commande en ligne, paiement au retrait</span>
-          <span className="inline-flex items-baseline gap-1.5">
+          <span className="inline-flex items-center gap-1.5">
             Propulsé par
-            <Marque taille="sm" className="text-[1.05rem] text-on-bg" />
+            <Marque className="h-6" />
           </span>
         </footer>
       </div>

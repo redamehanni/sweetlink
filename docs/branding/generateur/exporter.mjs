@@ -1,7 +1,8 @@
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { readFileSync, readdirSync } from "node:fs";
 
-const D = new URL("../../../public/branding/logos", import.meta.url).pathname;
+const D = fileURLToPath(new URL("../../../public/branding/logos", import.meta.url));
 
 export async function rendre(fichier, cote) {
   const source = readFileSync(`${D}/${fichier}`, "utf8");

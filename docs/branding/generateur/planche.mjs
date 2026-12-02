@@ -1,8 +1,9 @@
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import { C } from "./logos.mjs";
 
-const D = new URL("../../../public/branding/logos", import.meta.url).pathname;
+const D = fileURLToPath(new URL("../../../public/branding/logos", import.meta.url));
 
 async function rendre(fichier, boite) {
   const source = readFileSync(`${D}/${fichier}`, "utf8");
@@ -19,8 +20,8 @@ const libelle = (texte, x, y, { taille = 22, couleur = "#55504C", poids = 600, a
 
 const fonds = [
   ["Blanc", "#FFFFFF"],
-  ["Crème", C.creme],
-  ["Rose poudré", C.rose],
+  ["Ivoire", C.creme],
+  ["Lin", "#EDE6DC"],
   ["Chocolat", C.chocolat],
 ];
 const logos = [
@@ -40,7 +41,7 @@ const H = yPetits + 500;
 
 const calques = [];
 let dessin = libelle("Sweet Link — planche de validation des logos", MARGE, 78, { taille: 38, couleur: C.chocolat, poids: 700 });
-dessin += libelle("SVG vectorisés · PNG 2048 px transparents · Fraunces 800 · palette crème / framboise / chocolat / rose poudré / caramel", MARGE, 116, { taille: 20, poids: 400 });
+dessin += libelle("SVG vectorisés · PNG 2048 px transparents · Instrument Serif et Instrument Sans · palette Maison : ivoire, encre chocolat, bordeaux", MARGE, 116, { taille: 20, poids: 400 });
 
 fonds.forEach(([nom], j) => {
   dessin += libelle(nom, MARGE + 190 + COL * j + (COL - 30) / 2, ENTETE - 12, { ancre: "middle", taille: 20 });
@@ -86,5 +87,5 @@ for (const t of [64, 32, 16]) {
 }
 
 const fond = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#ECEAE7"/>${dessin}</svg>`;
-await sharp(Buffer.from(fond)).composite(calques).png().toFile(process.argv[2] ?? new URL("../planche-validation-logos.png", import.meta.url).pathname);
+await sharp(Buffer.from(fond)).composite(calques).png().toFile(process.argv[2] ?? fileURLToPath(new URL("../planche-validation-logos.png", import.meta.url)));
 console.log(W, H);
