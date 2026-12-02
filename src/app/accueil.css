@@ -1,0 +1,551 @@
+/* Page d'accueil : univers pastel gourmand. Chargé par src/app/page.tsx uniquement. */
+
+/* Même ordre de couches que Tailwind : ses utilitaires restent prioritaires sur ces règles. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  html:has(.sl-acc) {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7rem;
+  }
+
+  .sl-acc {
+    --acc-ombre-rose: 201 79 112;
+    --acc-ressort: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --acc-titre: #4e2433;
+    position: relative;
+    overflow-x: clip;
+    background:
+      radial-gradient(60rem 38rem at 8% -6%, #fce4e8 0%, transparent 62%),
+      radial-gradient(56rem 40rem at 96% 2%, #fadbe1 0%, transparent 62%),
+      radial-gradient(70rem 50rem at 100% 45%, #fdeaed 0%, transparent 60%),
+      radial-gradient(60rem 50rem at 0% 70%, #fdecee 0%, transparent 60%),
+      linear-gradient(180deg, #fff4f1 0%, var(--sl-creme-ivoire) 40%, #fff3f1 100%);
+    color: var(--sl-chocolat);
+    font-family: var(--font-dm), "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: normal;
+  }
+
+  .sl-acc-titre {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 600;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
+    letter-spacing: -0.028em;
+    line-height: 1.04;
+    color: var(--acc-titre);
+  }
+
+  /* ---------- Surlignages ---------- */
+
+  .sl-acc-surligne {
+    color: var(--sl-framboise-encre);
+    padding: 0 0.16em 0.04em;
+    margin: 0 -0.06em;
+    border-radius: 0.42em;
+    background-image: linear-gradient(100deg, #f9d3dc 0%, #f5c3cf 55%, #f8d0d9 100%);
+    background-repeat: no-repeat;
+    background-position: 0 60%;
+    background-size: 100% 88%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .sl-acc-entree .sl-acc-surligne {
+    animation: sl-acc-surligne 900ms var(--acc-ressort) 520ms both;
+  }
+
+  [data-revele].sl-attend .sl-acc-surligne {
+    background-size: 0% 88%;
+  }
+
+  [data-revele].sl-vu .sl-acc-surligne {
+    transition: background-size 900ms var(--acc-ressort) 250ms;
+  }
+
+  @keyframes sl-acc-surligne {
+    from {
+      background-size: 0% 88%;
+    }
+  }
+
+  .sl-acc-trait path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: sl-acc-trace 700ms var(--acc-ressort) both;
+  }
+
+  .sl-acc-trait path:nth-child(1) {
+    animation-delay: 900ms;
+  }
+  .sl-acc-trait path:nth-child(2) {
+    animation-delay: 1000ms;
+  }
+  .sl-acc-trait path:nth-child(3) {
+    animation-delay: 1100ms;
+  }
+
+  @keyframes sl-acc-trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* ---------- Étiquettes ---------- */
+
+  .sl-acc-etiquette {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fdeef0, #fbe4e8);
+    border: 1px solid #f3cfd6;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    color: var(--sl-chocolat);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* ---------- Boutons ---------- */
+
+  .sl-acc-bouton,
+  .sl-acc-bouton-doux {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.1rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    transition:
+      transform 260ms var(--acc-ressort),
+      box-shadow 260ms var(--acc-ressort),
+      background-position 420ms var(--acc-ressort),
+      background-color 260ms ease,
+      border-color 260ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sl-acc-bouton {
+    color: #fff;
+    background-image: linear-gradient(180deg, #d6687f 0%, #c24d6c 45%, #ab3c5b 75%, #9b3352 100%);
+    background-size: 100% 180%;
+    background-position: 0 0;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      inset 0 -2px 0 rgb(110 20 48 / 0.18),
+      0 12px 24px -12px rgb(var(--acc-ombre-rose) / 0.75),
+      0 2px 5px rgb(var(--acc-ombre-rose) / 0.18);
+  }
+
+  .sl-acc-bouton-doux {
+    color: var(--sl-chocolat);
+    background-color: rgb(255 252 250 / 0.72);
+    border: 1px solid #ecc4cc;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 8px 18px -14px rgb(73 51 47 / 0.45);
+  }
+
+  .sl-acc-bouton .sl-acc-fleche,
+  .sl-acc-bouton-doux .sl-acc-fleche {
+    transition: transform 260ms var(--acc-ressort);
+  }
+
+  @media (hover: hover) {
+    .sl-acc-bouton:hover {
+      background-position: 0 100%;
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.32),
+        inset 0 -2px 0 rgb(110 20 48 / 0.18),
+        0 18px 30px -14px rgb(var(--acc-ombre-rose) / 0.85),
+        0 3px 8px rgb(var(--acc-ombre-rose) / 0.2);
+    }
+
+    .sl-acc-bouton-doux:hover {
+      background-color: var(--sl-rose-clair);
+      border-color: #e4a9b6;
+      transform: translateY(-1px);
+    }
+
+    .sl-acc-bouton:hover .sl-acc-fleche,
+    .sl-acc-bouton-doux:hover .sl-acc-fleche {
+      transform: translateX(3px);
+    }
+  }
+
+  .sl-acc-bouton:active,
+  .sl-acc-bouton-doux:active {
+    transform: translateY(0) scale(0.975);
+    transition-duration: 90ms;
+  }
+
+  .sl-acc-bouton:focus-visible,
+  .sl-acc-bouton-doux:focus-visible,
+  .sl-acc-focus:focus-visible {
+    outline: 2px solid var(--sl-framboise-encre);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Cartes flottantes ---------- */
+
+  .sl-acc-carte {
+    position: relative;
+    border-radius: 1.6rem;
+    background: linear-gradient(165deg, var(--acc-carte-haut, #fffcfa) 0%, var(--acc-carte-bas, #fff4f3) 100%);
+    border: 1px solid var(--acc-carte-bord, rgb(236 196 204 / 0.6));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 22px 44px -26px rgb(var(--acc-ombre-rose) / 0.42),
+      0 6px 14px -8px rgb(var(--acc-ombre-rose) / 0.16);
+    transition:
+      transform 480ms var(--acc-ressort),
+      box-shadow 480ms var(--acc-ressort);
+  }
+
+  .sl-acc-carte[data-ton="creme"] {
+    --acc-carte-haut: #fffaf2;
+    --acc-carte-bas: #fdeedd;
+    --acc-carte-bord: #f3dcc4;
+  }
+  .sl-acc-carte[data-ton="rose"] {
+    --acc-carte-haut: #fff1f3;
+    --acc-carte-bas: #fadbe2;
+    --acc-carte-bord: #f1c3cd;
+  }
+  .sl-acc-carte[data-ton="vert"] {
+    --acc-carte-haut: #f6faf1;
+    --acc-carte-bas: #e3eedb;
+    --acc-carte-bord: #cfe0c3;
+  }
+  .sl-acc-carte[data-ton="lilas"] {
+    --acc-carte-haut: #fcf3fa;
+    --acc-carte-bas: #f2dcec;
+    --acc-carte-bord: #e6c6dd;
+  }
+
+  .sl-acc-carte .sl-acc-illustration {
+    transition: transform 600ms var(--acc-ressort);
+  }
+
+  @media (hover: hover) {
+    .sl-acc-carte[data-survol]:hover {
+      transform: translateY(-7px) rotate(var(--acc-inclinaison, -0.5deg));
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.95),
+        0 34px 56px -28px rgb(var(--acc-ombre-rose) / 0.5),
+        0 10px 20px -10px rgb(var(--acc-ombre-rose) / 0.2);
+    }
+
+    .sl-acc-carte[data-survol]:hover .sl-acc-illustration {
+      transform: translateY(-6px) scale(1.05) rotate(-1.5deg);
+    }
+  }
+
+  .sl-acc-pastille {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff6f7 0%, #fbe3e8 60%, #f6d3db 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 6px 14px -8px rgb(var(--acc-ombre-rose) / 0.45);
+    color: var(--sl-framboise-profonde);
+  }
+
+  /* ---------- Sélection glissante ---------- */
+
+  .sl-acc-selection {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: var(--acc-selection-rayon, 999px);
+    background: var(--acc-selection-fond, linear-gradient(180deg, #fde7eb, #f9d6de));
+    box-shadow: var(--acc-selection-ombre, 0 8px 18px -12px rgb(var(--acc-ombre-rose) / 0.55));
+    transition:
+      transform 420ms var(--acc-ressort),
+      width 420ms var(--acc-ressort),
+      height 420ms var(--acc-ressort),
+      opacity 260ms ease;
+  }
+
+  .sl-acc-selection[data-visible] {
+    opacity: 1;
+  }
+
+  /* ---------- Volumes et socles ---------- */
+
+  .sl-acc-volume {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 26%, #fff7f8 0%, #fbe2e7 38%, #f4cbd5 78%, #eebcc8 100%);
+    box-shadow:
+      inset -1.2rem -1.8rem 3.5rem rgb(var(--acc-ombre-rose) / 0.1),
+      inset 1rem 1.2rem 2.5rem rgb(255 255 255 / 0.65),
+      0 2.5rem 5rem -2.5rem rgb(var(--acc-ombre-rose) / 0.3);
+  }
+
+  .sl-acc-volume[data-forme="dome"] {
+    border-radius: 999px 999px 0 0;
+  }
+
+  .sl-acc-volume[data-forme="creme"] {
+    background: radial-gradient(circle at 32% 26%, #fffdf9 0%, #fbf1e7 45%, #f1e3d6 100%);
+  }
+
+  .sl-acc-volume[data-forme="cannelee"] {
+    border-radius: 999px 999px 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 0.35rem, rgb(214 140 158 / 0.16) 0.35rem 0.9rem, rgb(255 255 255 / 0.3) 0.9rem 1.15rem),
+      linear-gradient(180deg, #fbe3e7, #f4cfd7);
+  }
+
+  .sl-acc-derive {
+    animation: sl-acc-derive 22s ease-in-out infinite alternate;
+  }
+
+  @keyframes sl-acc-derive {
+    to {
+      transform: translate3d(1.5rem, -1rem, 0) scale(1.03);
+    }
+  }
+
+  /* Socle cylindrique : face supérieure, flanc ombré, ombre portée. */
+  .sl-acc-socle {
+    position: absolute;
+    pointer-events: none;
+    aspect-ratio: 3.2 / 1;
+    border-radius: 50% / 22%;
+    background: linear-gradient(90deg, #e7b4c0 0%, #f6d8de 30%, #f3cfd7 62%, #dfa7b5 100%);
+    box-shadow: 0 1.4rem 1.8rem -1rem rgb(150 60 85 / 0.32);
+  }
+
+  .sl-acc-socle::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 44%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 42% 38%, #fff3f5 0%, #fbe1e6 55%, #f4cdd6 100%);
+    box-shadow: inset 0 -0.15rem 0.4rem rgb(var(--acc-ombre-rose) / 0.12);
+  }
+
+  /* ---------- Scène du héros ---------- */
+
+  .sl-acc-scene {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    isolation: isolate;
+  }
+
+  .sl-acc-scene-fond {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0%, #000 18%, #000 88%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0%, #000 18%, #000 88%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  .sl-acc-calque {
+    position: absolute;
+    transform: translate3d(calc(var(--acc-px, 0) * var(--acc-profondeur, 0) * 1cqw), calc(var(--acc-py, 0) * var(--acc-profondeur, 0) * 1cqw), 0);
+    transition: transform 700ms var(--acc-ressort);
+  }
+
+  .sl-acc-flotte {
+    animation: sl-acc-flotte var(--acc-duree, 7s) ease-in-out infinite alternate;
+    animation-delay: var(--acc-decalage, 0s);
+  }
+
+  @keyframes sl-acc-flotte {
+    from {
+      transform: translate3d(0, 0, 0) rotate(var(--acc-rotation, 0deg));
+    }
+    to {
+      transform: translate3d(0, -0.9cqw, 0) rotate(calc(var(--acc-rotation, 0deg) + 1.2deg));
+    }
+  }
+
+  .sl-acc-melange {
+    mix-blend-mode: multiply;
+  }
+
+  /* Téléphones : tout est en em, la taille de base suit la largeur de la scène. */
+  /* --acc-tel : largeur du téléphone en % de la scène. */
+  .sl-acc-telephone {
+    font-size: calc(var(--acc-tel, 16.5) * 0.0618cqw);
+    width: 100%;
+    aspect-ratio: 9 / 19.2;
+    padding: 0.55em;
+    border-radius: 3.1em;
+    background: linear-gradient(145deg, #3a2c29, #1c1514 60%, #2d2220);
+    box-shadow:
+      inset 0 0 0 0.12em #5a4743,
+      0 3em 4.5em -2.2em rgb(110 30 55 / 0.55),
+      0 1em 1.5em -0.8em rgb(60 20 30 / 0.35);
+  }
+
+  .sl-acc-ecran {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2.6em;
+    background: #fff;
+    color: #262626;
+    font-family: var(--font-dm), "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.25;
+  }
+
+  .sl-acc-anneau-story {
+    padding: 0.16em;
+    border-radius: 999px;
+    background: conic-gradient(from 210deg, #f9c35a, #f17a3a, #e4405f, #c13584, #f9c35a);
+  }
+
+  .sl-acc-glyphe-instagram {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 92%);
+  }
+
+  /* ---------- Entrées et révélations ---------- */
+
+  .sl-acc-entree > * {
+    animation: sl-acc-entree 760ms var(--acc-ressort) both;
+    animation-delay: calc(var(--acc-rang, 0) * 90ms + 60ms);
+  }
+
+  @keyframes sl-acc-entree {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.1rem, 0);
+    }
+  }
+
+  .sl-acc-apparait {
+    animation: sl-acc-apparait 1100ms var(--acc-ressort) both;
+    animation-delay: var(--acc-retard, 200ms);
+  }
+
+  @keyframes sl-acc-apparait {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 2.2rem, 0) scale(0.97);
+    }
+  }
+
+  .sl-acc-fleche-scene path {
+    stroke-dasharray: 1;
+    animation: sl-acc-trace 900ms var(--acc-ressort) 1200ms both;
+  }
+
+  [data-revele] {
+    transition:
+      opacity 760ms var(--acc-ressort),
+      transform 760ms var(--acc-ressort);
+    transition-delay: var(--acc-delai, 0ms);
+  }
+
+  [data-revele].sl-attend {
+    opacity: 0;
+    transform: translate3d(0, 1.6rem, 0);
+  }
+
+  /* ---------- En-tête ---------- */
+
+  .sl-acc-entete {
+    background: rgb(255 248 240 / 0.72);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid rgb(240 216 217 / 0.7);
+  }
+
+  .sl-acc-menu {
+    transform-origin: top left;
+    animation: sl-acc-menu 260ms var(--acc-ressort) both;
+  }
+
+  @keyframes sl-acc-menu {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -0.4rem, 0) scale(0.97);
+    }
+  }
+
+  .sl-acc-tiroir {
+    animation: sl-acc-tiroir 320ms var(--acc-ressort) both;
+  }
+
+  @keyframes sl-acc-tiroir {
+    from {
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+
+  .sl-acc-voile {
+    animation: sl-acc-voile 240ms ease both;
+  }
+
+  @keyframes sl-acc-voile {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Questions ---------- */
+
+  .sl-acc-question > summary {
+    list-style: none;
+  }
+  .sl-acc-question > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sl-acc-question[open] .sl-acc-plus {
+    transform: rotate(45deg);
+  }
+  .sl-acc-plus {
+    transition: transform 320ms var(--acc-ressort);
+  }
+
+  /* ---------- Défilement horizontal ---------- */
+
+  .sl-acc-defile {
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .sl-acc-defile::-webkit-scrollbar {
+    display: none;
+  }
+  .sl-acc-defile > * {
+    scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-revele].sl-attend {
+      opacity: 1;
+      transform: none;
+    }
+    [data-revele].sl-attend .sl-acc-surligne {
+      background-size: 100% 88%;
+    }
+    .sl-acc-calque {
+      transform: none;
+    }
+  }
+}

@@ -276,11 +276,21 @@ Les logos de `public/branding/logos/` sont dessinés à la direction Maison : In
 
 ### Écrans
 
-- Accueil (`/`) : page de présentation pour les boulangers, photo de comptoir (`public/photos/accueil-comptoir.webp`), trois étapes, atouts, bandeau encre final.
+- Accueil (`/`) : univers pastel gourmand propre à la page de présentation, décrit plus bas.
 - Vitrine : sans couverture, bandeau encre avec logo, surtitre et nom en serif ivoire ; avec couverture, photo pleine largeur et logo en chevauchement. Infos pratiques en liste de définitions, horaires repliables, onglets de catégories collants.
 - Fiche produit, panier, confirmation et suivi : mêmes filets et reçus, étapes numérotées par surtitre.
 - Espace commerçant, connexion, inscription, onboarding, erreurs : même vocabulaire, aucune décoration.
 - `/fondations` : page interne de recette visuelle (composants et connexion à la base), non indexée.
+
+### Page d'accueil
+
+La page de présentation (`/`) a son propre univers, plus démonstratif que l'application : rose poudré, volumes arrondis éclairés, socles roses, cartes flottantes. Il ne s'applique qu'à elle.
+
+- Palette : crème ivoire `#FFF8F0`, rose poudré `#F0D8D9`, rose clair `#FBEAEC`, framboise `#D77F91`, framboise profonde `#C94F70`, chocolat `#49332F`, beige rosé `#E9DED5`, blanc chaud `#FFFCFA`. Jetons `--sl-*` dans `globals.css`, classes Tailwind `bg-rose-clair`, `text-chocolat`, `text-framboise-encre`… Le texte surligné utilise `#A93A59`, la framboise profonde n'atteignant pas le contraste requis sur rose.
+- Styles : `src/app/accueil.css`, importé par la page seule, classes préfixées `sl-acc-` dans la couche `components` (les utilitaires Tailwind restent prioritaires). Titres Fraunces, texte DM Sans.
+- Composants : `src/components/accueil/` (en-tête avec menus et tiroir mobile, scène du héros, sélection glissante, carrousel, révélations au défilement, parallaxe).
+- Scène du héros : fond `public/accueil/scene.webp`, téléphones dessinés en HTML et dimensionnés en unités de conteneur (`cqw`). Les illustrations sur fond blanc (`public/accueil/*.webp`) se fondent dans les surfaces roses par `mix-blend-mode: multiply`, posé sur l'élément transformé le plus haut.
+- Mouvement : entrées en CSS, révélations par IntersectionObserver (le contenu reste visible sans JavaScript), flottements lents, parallaxe au pointeur fin seulement. `prefers-reduced-motion` coupe tout, y compris la démo automatique du parcours.
 
 ### Thèmes archivés
 

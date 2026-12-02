@@ -18,6 +18,18 @@
   --sl-bordeaux: #6e2433;
   --sl-olive: #4c5338;
 
+  /* Palette gourmande de la page d'accueil. */
+  --sl-creme-ivoire: #fff8f0;
+  --sl-blanc-chaud: #fffcfa;
+  --sl-rose-clair: #fbeaec;
+  --sl-rose-poudre: #f0d8d9;
+  --sl-beige-rose: #e9ded5;
+  --sl-framboise: #d77f91;
+  --sl-framboise-profonde: #c94f70;
+  --sl-framboise-encre: #a93a59;
+  --sl-chocolat: #49332f;
+  --sl-chocolat-doux: #7a5f58;
+
   --bg: #f6f1ea;
   --bg-muted: #ede6dc;
   --surface: #fffdf9;
@@ -128,6 +140,16 @@
   --color-encre-douce: var(--sl-encre-douce);
   --color-bordeaux: var(--sl-bordeaux);
   --color-olive: var(--sl-olive);
+  --color-creme-ivoire: var(--sl-creme-ivoire);
+  --color-blanc-chaud: var(--sl-blanc-chaud);
+  --color-rose-clair: var(--sl-rose-clair);
+  --color-rose-poudre: var(--sl-rose-poudre);
+  --color-beige-rose: var(--sl-beige-rose);
+  --color-framboise: var(--sl-framboise);
+  --color-framboise-profonde: var(--sl-framboise-profonde);
+  --color-framboise-encre: var(--sl-framboise-encre);
+  --color-chocolat: var(--sl-chocolat);
+  --color-chocolat-doux: var(--sl-chocolat-doux);
 
   --radius-card: var(--sl-radius-card);
   --radius-button: var(--sl-radius-button);
